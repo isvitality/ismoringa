@@ -234,7 +234,7 @@
   let sleeping = (() => {
     try { return localStorage.getItem(STORAGE_SLEEP) === '1'; } catch { return false; }
   })();
-  let parked = false;
+  let parked = /^\/play\/(admin|recipes)/i.test(window.location.pathname);
   let isHovering = false;
   let bubbleTimer = null;
   let activeCtaAction = null;
