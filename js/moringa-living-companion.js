@@ -598,9 +598,27 @@
       position: absolute;
       border-radius: 9999px;
       background: #0b2419;
-      border: 2.5px solid #f6c945;
+      border: 2.5px solid var(--mc-accent, #f6c945);
       pointer-events: none;
     }
+    .mc-wake-pill {
+      display: none;
+      margin-top: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--mc-accent, #f6c945);
+      background: rgba(6, 36, 25, 0.92);
+      color: #fef3c7;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+      transition: transform 150ms ease, background 150ms ease;
+    }
+    .mc-wake-pill:hover { transform: scale(1.06); background: rgba(16, 80, 52, 0.96); }
+    #is-moringa-companion.mc-minimized .mc-wake-pill { display: inline-flex; align-items: center; gap: 4px; }
     .mc-cloud-content {
       position: relative;
       z-index: 10;
@@ -1421,6 +1439,9 @@
     activeCharId = id;
     try { localStorage.setItem(STORAGE_CHAR, id); } catch {}
     const ch = CHARACTERS[id];
+    root.style.setProperty('--mc-accent', ch.accent);
+    const cloudPath = bubble.querySelector('.mc-cloud-svg path');
+    if (cloudPath) cloudPath.setAttribute('stroke', ch.accent);
     avatarImg.src = ch.avatar;
     avatarImg.alt = ch.name;
     avatarRing.style.setProperty('--mc-glow', ch.glow);
@@ -1437,12 +1458,11 @@
   }
 
   function updateCloudFlip() {
-    const flipRight = curX < 360;
-    const flipDown = curY < 320;
+    // TrueSpark Part 2: Wider 430px horizontal threshold & 365px vertical flip-below so top nav stays 100% clear!
+    const flipRight = curX < 430;
+    const flipDown = curY < 365;
     bubble.classList.toggle('flip-right', flipRight);
     bubble.classList.toggle('flip-down', flipDown);
-    // Clamp horizontal offset so the cloud NEVER clips past right or left viewport edge
-    const bubbleW = Math.min(344, window.innerWidth - 28);
     if (!flipRight) {
       const rightEdge = curX + 138;
       const overflowRight = rightEdge - (window.innerWidth - 20);
@@ -1467,16 +1487,23 @@
     setModelAnimation('Talk_Whisper');
     setTimeout(() => setModelAnimation('Idle_Breathe'), Math.max(1600, speakMs + 400));
 
-    // Adaptive read duration (TrueSpark Emerge -> Adaptive Read -> Absorb Back Into Mind)
-    const wordCount = String(message || '').trim().split(/\s+/).filter(Boolean).length;
-    const adaptiveMs = Math.min(13000, Math.max(5200, wordCount * 280 + 2600));
-    clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => {
-      if (!bubble.matches(':hover') && !bubble.matches(':focus-within')) {
+    // TrueSpark Organic Emerge -> Adaptive Read (6.2s - 10.5s) -> Recursive Smart Pause (3.5s) -> Absorb Back Into Mind
+    const wordCount = String(message || '').trim().split(/\s+/).filter(Boolean).length || 14;
+    const readMs = opts.durationMs || Math.max(6200, Math.min(10500, wordCount * 340 + 2800));
+    const scheduleAbsorb = (delay) => {
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => {
+        const activeTag = document.activeElement?.tagName || '';
+        const typingInsideCloud = document.activeElement && bubble.contains(document.activeElement) && (activeTag === 'INPUT' || activeTag === 'TEXTAREA');
+        if (bubble.matches(':hover') || typingInsideCloud) {
+          scheduleAbsorb(3500);
+          return;
+        }
         bubble.classList.add('mc-hidden');
         setModelAnimation('Idle_Breathe');
-      }
-    }, opts.durationMs || adaptiveMs);
+      }, delay);
+    };
+    scheduleAbsorb(readMs);
   }
 
   // Free-Flight Physics (TrueSpark 1-for-1: critically-damped lerp, holds still < 105px, viewport-clamped home perch)
@@ -1955,10 +1982,38 @@
     setTimeout(() => dot.remove(), 680);
   }
 
+  // 4-Shake "Shoo-Away" Perch Lock (4 rapid horizontal reversals |dx| > 22px within 900ms)
+  let shakeLastX = 0;
+  let shakeLastDir = 0;
+  let shakeCount = 0;
+  let shakeWindowStart = 0;
+
   if (!isLiteDevice && !isMobile()) {
     window.addEventListener('pointermove', (e) => {
       pointerX = e.clientX;
       pointerY = e.clientY;
+      // Track 4-shake shoo-away gesture
+      const moveDx = e.clientX - shakeLastX;
+      if (Math.abs(moveDx) > 22) {
+        const dir = moveDx > 0 ? 1 : -1;
+        const now = Date.now();
+        if (now - shakeWindowStart > 900) {
+          shakeWindowStart = now;
+          shakeCount = 0;
+          shakeLastDir = dir;
+        } else if (shakeLastDir && dir !== shakeLastDir) {
+          shakeCount++;
+          shakeLastDir = dir;
+          if (shakeCount >= 4 && !parked && !sleeping) {
+            parked = true;
+            shakeCount = 0;
+            bubble.classList.add('mc-hidden');
+            returnHomePerch();
+          }
+        }
+        shakeLastX = e.clientX;
+      }
+
       if (dragging) {
         curX = targetX = Math.max(12, Math.min(window.innerWidth - 96, e.clientX - dragOffsetX));
         curY = targetY = Math.max(64, Math.min(window.innerHeight - 108, e.clientY - dragOffsetY));
@@ -1966,16 +2021,18 @@
         updateCloudFlip();
         return;
       }
-      // Keep Thought Cloud & Dock Bar 100% rock-steady while open or hovered so buttons NEVER run away!
+      // Keep Thought Cloud & Dock Bar 100% rock-steady while open, hovered, or form-backed-off!
       const cloudOpen = !bubble.classList.contains('mc-hidden');
       if (parked || sleeping || isHovering || cloudOpen || isFormBackedOff) return;
       const dx = e.clientX - (curX + 96);
       const dy = e.clientY - (curY + 108);
       const dist = Math.hypot(dx, dy);
-      if (dist < 165) return; // Generous stillness bubble around 3D Being + Dock Bar so ▲ ▼ Ask Me click on 1st try!
-      const offsetX = e.clientX > window.innerWidth / 2 ? -175 : 85;
+      // TrueSpark 210px Approach Freeze Deadzone so approaching to click is effortless!
+      if (dist < 210) return;
+      const offsetX = e.clientX > window.innerWidth * 0.68 ? -155 : 150;
+      const desiredY = e.clientY < 145 ? Math.max(155, e.clientY + 75) : (e.clientY - 64);
       targetX = Math.max(16, Math.min(window.innerWidth - 224, e.clientX + offsetX));
-      targetY = Math.max(76, Math.min(window.innerHeight - 238, e.clientY - 64));
+      targetY = Math.max(155, Math.min(window.innerHeight - 238, desiredY));
     }, { passive: true });
 
     function tickFlight() {
@@ -2125,12 +2182,46 @@
       speakThought('Unpinned! Move your cursor and let’s explore I.S Moringa together ✨', { durationMs: 5000 });
     }
   });
+  // Zero-Dead-End ✨ Wake Guide Restore Pill (TrueSpark Part 2.7)
+  const wakePill = document.createElement('button');
+  wakePill.type = 'button';
+  wakePill.className = 'mc-wake-pill';
+  wakePill.textContent = '✨ Wake Guide';
+  wakePill.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sleeping = false;
+    parked = false;
+    root.classList.remove('mc-minimized');
+    try { localStorage.setItem(STORAGE_SLEEP, '0'); } catch {}
+    orbBtn.style.opacity = '1';
+    triggerTwirl();
+    const ch = CHARACTERS[activeCharId] || CHARACTERS.tree;
+    speakThought(`I’m back! ${ch.greeting}`, { forceWake: true });
+  });
+  root.appendChild(wakePill);
+
+  // Alive 9.5s Bipedal Gesture Cadence (TrueSpark Part 2.4 — never frozen like a static statue!)
+  let aliveGestureIdx = 0;
+  const aliveGestures = ['Talk_Whisper', 'Celebrate_Twirl', 'Talk_Whisper'];
+  setInterval(() => {
+    if (sleeping || isFormBackedOff || dragging) return;
+    if (!bubble.classList.contains('mc-hidden')) return;
+    const clip = aliveGestures[aliveGestureIdx % aliveGestures.length];
+    aliveGestureIdx++;
+    setModelAnimation(clip);
+    setTimeout(() => {
+      if (bubble.classList.contains('mc-hidden')) setModelAnimation('Idle_Breathe');
+    }, 2200);
+  }, 9500);
+
   btnSleep.addEventListener('click', (e) => {
     e.stopPropagation();
     sleeping = true;
+    parked = true;
+    root.classList.add('mc-minimized');
     try { localStorage.setItem(STORAGE_SLEEP, '1'); } catch {}
     bubble.classList.add('mc-hidden');
-    orbBtn.style.opacity = '0.45';
+    orbBtn.style.opacity = '0.55';
     returnHomePerch();
   });
   btnInteract.addEventListener('click', (e) => {
