@@ -10,6 +10,8 @@ const AMAZON_BOOK_URL =
 const DEFAULT_LINKS = {
   book: AMAZON_BOOK_URL,
   amazon: AMAZON_BOOK_URL,
+  audiobook: 'https://www.amazon.com/dp/B0F749658K',
+  audible: 'https://www.amazon.com/dp/B0F749658K',
   app: 'https://ismoringa.com/app.html?source=qr#early-access',
   shop: 'https://ismoringa.com/shop.html?source=qr',
   home: 'https://ismoringa.com/?source=qr',
