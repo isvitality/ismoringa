@@ -1,0 +1,369 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Arrival of the Moringa Trees</title>
+  <meta name="description" content="Awaken your light with The Arrival of the Moringa Trees by Christopher Vivace & Jody Pope — nourishing recipes, heroic Lightbearer stories, and Moringa wellness." />
+  <meta name="theme-color" content="#22543d" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="I.S Moringa" />
+  <meta property="og:title" content="The Arrival of the Moringa Trees — I.S Moringa" />
+  <meta property="og:description" content="Uncover the hidden power of Moringa—where every leaf sparks a hero within. Get the book on Amazon and join the Lightbearer Adventures waitlist." />
+  <meta property="og:url" content="https://ismoringa.com/" />
+  <meta property="og:image" content="https://ismoringa.com/images/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The Arrival of the Moringa Trees — I.S Moringa" />
+  <meta name="twitter:description" content="Uncover the hidden power of Moringa—where every leaf sparks a hero within." />
+  <meta name="twitter:image" content="https://ismoringa.com/images/og-cover.png" />
+  <style>
+    /* Smooth scroll */
+    html { scroll-behavior: smooth; }
+    /* Reset */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(to bottom, #fffbeb, #f0fdf4, #fff7ed);
+      color: #333;
+      overflow-x: hidden;
+    }
+    /* Header & Navigation */
+    .site-header {
+      position: absolute;
+      top: 0; left: 0; width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      z-index: 4;
+    }
+    .site-logo {
+      display: inline-block;
+      background: rgba(255,255,255,0.8);
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.25rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 0 0 4px rgba(0,0,0,0.5);
+    }
+    .site-logo img {
+      height: 80px;
+      width: auto;
+      display: block;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+    .nav-link {
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .nav-link:hover {
+      text-decoration: underline;
+    }
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    .hamburger .bar {
+      width: 25px;
+      height: 3px;
+      background: #fff;
+      margin: 4px 0;
+      transition: 0.3s;
+    }
+    @media(max-width: 640px) {
+      .nav-links { display: none; position: absolute; top: 60px; right: 2rem; flex-direction: column; background: rgba(0,0,0,0.7); padding: 1rem; border-radius: 0.5rem; }
+      .nav-links.active { display: flex; }
+      .hamburger { display: flex; }
+    }
+
+    section { padding: 4rem 1rem; text-align: center; }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      padding: 6rem 1rem 4rem;
+      background: url('/images/morginabookbackground.webp') center/cover no-repeat;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(255,255,255,0.6); z-index: 1;
+    }
+    .hero::after {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(0,0,0,0.2); z-index: 2;
+    }
+    .hero-content { position: relative; z-index: 3; }
+    .hero-title-box {
+      display: inline-block;
+      background: rgba(72,187,120,0.7);
+      padding: 1rem 2rem;
+      border-radius: 0.5rem;
+      color: #fff;
+      text-shadow: 0 0 6px rgba(0,0,0,0.6);
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+    .hero-title-box h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .hero-title-box h2 { font-size: 1.75rem; margin-bottom: 1rem; }
+    .hero-button {
+      font-size: 1.5rem;
+      font-weight: bold;
+      font-style: italic;
+      color: #fff;
+      margin: 0;
+    }
+    .hero-teaser {
+      font-size: 1.125rem;
+      font-style: italic;
+      color: #fff;
+      text-shadow: 0 0 8px rgba(255,255,102,0.8);
+      display: block;
+      margin: 1rem auto 1.5rem;
+    }
+    .buy-buttons { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+    .buy-buttons a { display: inline-block; transition: transform 0.2s ease; }
+    .buy-buttons a:hover { transform: scale(1.05); }
+    .buy-buttons img { height: 80px; width: auto; }
+    .overlay-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: fadeIn 1s forwards 0.5s; z-index: 2; pointer-events: none; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 0.8; } }
+    .hero-image-link { display: inline-block; transition: transform 0.25s ease; }
+    .hero-image-link:hover { transform: scale(1.02); }
+    .hero-image { display: block; margin: 1rem auto 0; width: 450px; max-width: 90%; border-radius: 0.5rem; }
+    .book-qr-pill { display: inline-flex; align-items: center; gap: 0.75rem; margin: 1rem auto 0; padding: 0.6rem 1rem 0.6rem 0.65rem; background: rgba(255,255,255,0.94); border: 2px solid #f6c945; border-radius: 0.9rem; box-shadow: 0 8px 22px rgba(11,36,25,0.22); text-align: left; text-decoration: none; color: #0b2419; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .book-qr-pill:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(11,36,25,0.3); }
+    .book-qr-pill img { width: 64px; height: 64px; border-radius: 0.45rem; background: #fff; flex-shrink: 0; display: block; }
+    .book-qr-pill strong { display: block; font-size: 0.9rem; color: #166534; }
+    .book-qr-pill span { display: block; font-size: 0.76rem; color: #374151; line-height: 1.3; }
+    .scroll-arrow { display: block; margin: 1rem auto 0; font-size: 4rem; color: #e63946; animation: bounce 2s infinite; text-decoration: none; font-weight: bold; position: relative; z-index: 3; text-shadow: 0 0 4px rgba(0,0,0,0.2); }
+    @keyframes bounce { 0%,20%,50%,80%,100%{transform:translateY(0);}40%{transform:translateY(-10px);}60%{transform:translateY(-5px);} }
+    .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .benefits { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 2rem; max-width: 1024px; margin: 2rem auto 0; }
+    .benefit-card { background: #fff; padding: 1.5rem; border-radius: 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    .benefit-card .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .transformations { background: linear-gradient(to bottom, #d9f99d, #fef3c7); padding: 4rem 1rem; }
+    .transformations h2 { margin-bottom: 2rem; }
+    .grid-five { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px,1fr)); gap: 2rem; max-width: 800px; margin: auto; }
+    .trans-card { display: flex; flex-direction: column; align-items: center; }
+    .trans-icon { width: 80px; height: 80px; border-radius: 9999px; object-fit: cover; margin-bottom: 0.5rem; }
+    .mission { background: #fff; padding: 4rem 1rem; }
+    .mission h3 { margin-bottom: 1rem; }
+    .mission p { max-width: 600px; margin: auto; color: #555; line-height: 1.6; }
+    footer { padding: 2rem 1rem; background: #f3f4f6; text-align: center; }
+    .links { margin-bottom: 1rem; }
+    .links a { margin: 0 0.5rem; color: #555; text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+    footer p { margin-top: 1rem; font-size: 0.875rem; color: #777; }
+    .logo { height: 24px; vertical-align: middle; margin-left: 0.5rem; }
+    @media (max-width: 640px) {
+      .hero { padding: 7rem 1rem 4rem; }
+      .hero-title-box { padding: 0.5rem 1rem; }
+      .hero-title-box h1 { font-size: 1.75rem; }
+      .hero-title-box h2 { font-size: 1.25rem; }
+      .hero-button { font-size: 1.25rem; }
+      .hero-teaser { font-size: 1rem; }
+      .buy-buttons { flex-direction: column; gap: 0.5rem; }
+      .buy-buttons img { height: 60px; }
+      .hero-image { width: 80%; margin-top: 0.5rem; }
+      .scroll-arrow { font-size: 3rem; }
+      .benefits { grid-template-columns: 1fr; }
+      .grid-five { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header/Nav -->
+  <header class="site-header">
+    <a href="index.html" class="site-logo"><img decoding="async" fetchpriority="high" src="/images/ismoringalogo.png" alt="I.S Moringa Logo"></a>
+    <nav>
+      <div class="hamburger" id="hamburger" aria-label="Toggle navigation" role="button" tabindex="0">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </div>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="shop.html" class="nav-link">Shop</a>
+        <a href="app.html" class="nav-link">App</a>
+        <a href="terms.html" class="nav-link">Terms</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <a href="login.html" class="nav-link">Login</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero fade-up">
+    <img decoding="async" fetchpriority="high" src="/images/frontimagemorgina.webp" alt="Animated Layer" class="overlay-image fade-up">
+    <div class="hero-content fade-up">
+      <div class="hero-title-box fade-up">
+        <h1>Awaken Your Light</h1>
+        <h2>with &ldquo;The Arrival of the Moringa Trees&rdquo;</h2>
+        <p class="hero-button">Get Your Copy Today</p>
+      </div>
+      <p class="hero-teaser fade-up">&ldquo;Uncover the hidden power of Moringa—where every leaf sparks a hero within.&rdquo;</p>
+      <div class="buy-buttons fade-up">
+        <a href="contact.html?interest=Google%20Play%20Books" title="Google Play Books — Coming Soon! Join the waitlist">
+          <img loading="lazy" decoding="async" src="/images/googleplaybooks.webp" alt="Google Play Books">
+        </a>
+        <a href="/go/book" target="_blank" rel="noopener noreferrer" title="Buy The Arrival of the Moringa Trees on Amazon">
+          <img loading="lazy" decoding="async" src="/images/amazonbuy.png" alt="Buy on Amazon">
+        </a>
+      </div>
+      <a href="/go/book" target="_blank" rel="noopener noreferrer" class="hero-image-link" title="Get The Arrival of the Moringa Trees on Amazon">
+        <img decoding="async" fetchpriority="high" src="/images/arrivalbookcoverfial.webp" alt="The Arrival of the Moringa Trees Book Cover" class="hero-image fade-up">
+      </a>
+      <div class="fade-up">
+        <a href="/go/book" target="_blank" rel="noopener noreferrer" class="book-qr-pill" title="Scan or tap to open The Arrival of the Moringa Trees on Amazon">
+          <img loading="lazy" decoding="async" src="/images/book-amazon-qr.svg" alt="Scan QR Code to get The Arrival of the Moringa Trees on Amazon">
+          <div>
+            <strong>Scan or Tap for Amazon Book</strong>
+            <span>Tracked short link: ismoringa.com/go/book</span>
+          </div>
+        </a>
+      </div>
+      <a href="#benefits" class="scroll-arrow fade-up" aria-label="Scroll to benefits">&#x2193;</a>
+    </div>
+  </section>
+
+  <!-- Benefits Section -->
+  <section id="benefits" class="fade-up">
+    <h2>Why You&rsquo;ll Love It</h2>
+    <div class="benefits">
+      <div class="benefit-card fade-up">
+        <div class="icon">🌟</div>
+        <h3>Boost Energy</h3>
+        <p>Fuel your day with natural power.</p>
+      </div>
+      <div class="benefit-card fade-up">
+        <div class="icon">🌱</div>
+        <h3>Nourish Light Bodies</h3>
+        <p>Gentle nutrition for growing heroes.</p>
+      </div>
+      <div class="benefit-card fade-up">
+        <div class="icon">⚡</div>
+        <h3>Unlock Transformations</h3>
+        <p>Watch their inner hero shine bright.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Transformations Section -->
+  <section class="transformations fade-up">
+    <h2>Eat. Transform. Shine.</h2>
+    <div class="grid-five">
+      <div class="trans-card fade-up"><img loading="lazy" decoding="async" src="/images/lumosmoothie.webp" class="trans-icon" alt="Lumo Smoothie"><span>Lumo</span></div>
+      <div class="trans-card fade-up"><img loading="lazy" decoding="async" src="/images/zyngraenergybite.webp" class="trans-icon" alt="Zyntra Energy Bite"><span>Zyntra</span></div>
+      <div class="trans-card fade-up"><img loading="lazy" decoding="async" src="/images/chokochocolate.webp" class="trans-icon" alt="Choko Chocolate Milk"><span>Choko</span></div>
+      <div class="trans-card fade-up"><img loading="lazy" decoding="async" src="/images/froskapopsicle.webp" class="trans-icon" alt="Froska Popsicle"><span>Froska</span></div>
+      <div class="trans-card fade-up"><img loading="lazy" decoding="async" src="/images/syrapancake.webp" class="trans-icon" alt="Lumina Pancake"><span>Lumina</span></div>
+    </div>
+  </section>
+
+  <!-- I.S. Omni Ecosystem & Live World Map Section -->
+  <section id="omni-ecosystem" class="fade-up" style="padding: 4.5rem 1.5rem; max-width: 1180px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 2.5rem;">
+      <img loading="lazy" decoding="async" src="/images/isvitalitysphere.png" alt="I.S. Sphere" style="height: 68px; width: auto; margin: 0 auto 1rem; display: block; filter: drop-shadow(0 6px 18px rgba(245, 158, 11, 0.35));" />
+      <p style="font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #b45309; margin-bottom: 0.5rem;">Inside the Lightbearer Adventures App</p>
+      <h2 style="font-size: clamp(1.9rem, 3.6vw, 2.75rem); font-weight: 800; color: #14532d; margin: 0 0 0.75rem;">One Living Omni Ecosystem</h2>
+      <p style="max-width: 660px; margin: 0 auto; color: #374151; font-size: 1.05rem; line-height: 1.6;">
+        Scan the QR codes inside <em>The Arrival of the Moringa Trees</em> to enter the interactive app—complete Moringa recipe quests, earn I.S. Energy Points, and watch Lightbearers activate across the globe.
+      </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem;">
+      <div class="benefit-card fade-up" style="text-align: left; padding: 1.5rem;">
+        <div class="icon" style="margin-bottom: 0.75rem;">🌍</div>
+        <h3 style="margin-bottom: 0.4rem;">Interactive 3D World Map</h3>
+        <p>Explore activated locations on a live 3D globe and see new Lightbearers joining in real time.</p>
+      </div>
+      <div class="benefit-card fade-up" style="text-align: left; padding: 1.5rem;">
+        <div class="icon" style="margin-bottom: 0.75rem;">📖</div>
+        <h3 style="margin-bottom: 0.4rem;">Moringa Recipe Quests</h3>
+        <p>Follow step-by-step family recipes, earn I.S. Energy Points, and unlock Level 1–5 Hero Cards.</p>
+      </div>
+      <div class="benefit-card fade-up" style="text-align: left; padding: 1.5rem;">
+        <div class="icon" style="margin-bottom: 0.75rem;">🛒</div>
+        <h3 style="margin-bottom: 0.4rem;">Shop &amp; Marketplace</h3>
+        <p>Redeem points or tokens for I.S. Sigils, custom avatar skins, and exclusive Lightbearer rewards.</p>
+      </div>
+      <div class="benefit-card fade-up" style="text-align: left; padding: 1.5rem;">
+        <div class="icon" style="margin-bottom: 0.75rem;">⭐</div>
+        <h3 style="margin-bottom: 0.4rem;">Membership Tiers</h3>
+        <p>Unlock advanced story realms, Hero Lume powers, premium badges, and priority family features.</p>
+      </div>
+      <div class="benefit-card fade-up" style="text-align: left; padding: 1.5rem;">
+        <div class="icon" style="margin-bottom: 0.75rem;">🤝</div>
+        <h3 style="margin-bottom: 0.4rem;">Group Training &amp; Mini-Games</h3>
+        <p>Team up with fellow Lightbearers for cooperative challenges and earn bonus energy together.</p>
+      </div>
+      <div class="benefit-card fade-up" style="text-align: left; padding: 1.5rem;">
+        <div class="icon" style="margin-bottom: 0.75rem;">✨</div>
+        <h3 style="margin-bottom: 0.4rem;">Social Sharing &amp; Contests</h3>
+        <p>Share completed recipes, record your activation phrase, and join seasonal community quests.</p>
+      </div>
+    </div>
+
+    <!-- Live Map & I.S. Omni Realms Banner -->
+    <div style="background: linear-gradient(135deg, #064e3b 0%, #14532d 55%, #78350f 100%); border-radius: 22px; padding: 2.25rem 2rem; color: #fffbeb; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; box-shadow: 0 20px 45px rgba(6, 78, 59, 0.22);">
+      <div style="display: flex; align-items: center; gap: 1.25rem; flex: 1 1 320px;">
+        <img loading="lazy" decoding="async" src="/images/isvitalityflow.png" alt="I.S. Omni Realms" style="height: 60px; width: auto; flex-shrink: 0;" />
+        <div>
+          <h3 style="margin: 0 0 0.35rem; font-size: 1.35rem; font-weight: 800; color: #fde68a;">Lightbearer Level-Up Cards &amp; Live 3D Global Map</h3>
+          <p style="margin: 0; font-size: 0.96rem; color: rgba(255, 251, 235, 0.9); line-height: 1.5;">
+            Powered by <strong>I.S. Omni Realms</strong> logic — track your family&apos;s energy points and light up the world map.
+          </p>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+        <a href="/play/map" style="display: inline-flex; align-items: center; gap: 0.45rem; background: #f59e0b; color: #1f2937; font-weight: 800; padding: 0.85rem 1.4rem; border-radius: 999px; text-decoration: none; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);">🌍 Launch 3D World Map</a>
+        <a href="/play/login" style="display: inline-flex; align-items: center; gap: 0.45rem; background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.35); font-weight: 700; padding: 0.85rem 1.4rem; border-radius: 999px; text-decoration: none;">✨ Enter Lightbearer App</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission Section -->
+  <section class="mission fade-up">
+    <h3>Our Mission</h3>
+    <p>At I.S Moringa, we believe every child holds the power of light within. Through nourishing recipes and heroic stories, we build the next generation of Lightbearers—strong, energized, and ready to shine.</p>
+  </section>
+
+  <!-- Footer -->
+  <footer class="fade-up">
+    <div class="links">
+      <a href="/privacy.html">Privacy</a> &bull;
+      <a href="/terms.html">Terms</a> &bull;
+      <a href="/contact.html">Contact</a>
+    </div>
+    <p>Built by I.S Omni Intention Logic — Powered by Omni Realms <img loading="lazy" decoding="async" src="/images/isvitalityflow.png" alt="I.S Vitality Logo" class="logo"/></p>
+    <p>&copy; I.S Moringa 2025</p>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const hamburger = document.getElementById('hamburger');
+    const navLinks = document.getElementById('navLinks');
+    hamburger.addEventListener('click', () => navLinks.classList.toggle('active'));
+    // Fade-up on scroll
+    document.querySelectorAll('.fade-up').forEach(el => {
+      const obs = new IntersectionObserver(([e], o) => { if (e.isIntersecting) { e.target.classList.add('visible'); o.disconnect(); }});
+      obs.observe(el);
+    });
+  </script>
+  <script src="/js/luxury-sound-engine.js" defer></script>
+  <script src="/js/moringa-living-companion.js" defer></script>
+</body>
+</html>
