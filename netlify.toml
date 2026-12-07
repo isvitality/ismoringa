@@ -1,0 +1,72 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Canonical www -> apex 301 redirect (Block E: Domain Flow Architecture)
+[[redirects]]
+  from = "https://www.ismoringa.com/*"
+  to = "https://ismoringa.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/contact.php"
+  to = "/contact.html"
+  status = 301
+
+# Dynamic QR Shortener & Scan Tracking (/go/book, /go/app, /go/lumo, etc.)
+[[redirects]]
+  from = "/go/*"
+  to = "/.netlify/functions/go/:splat"
+  status = 200
+  force = true
+
+# Playable Open Graph Social Video Preview Pages (/watch/reel1, /watch/reel2, /watch/reel3)
+[[redirects]]
+  from = "/watch/*"
+  to = "/.netlify/functions/watch/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/book"
+  to = "/go/book"
+  status = 302
+
+[[redirects]]
+  from = "/qr"
+  to = "/go/app"
+  status = 302
+
+# Hosted Interactive Lightbearer Adventures React App (/play/*)
+[[redirects]]
+  from = "/play/*"
+  to = "/play/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/videos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
