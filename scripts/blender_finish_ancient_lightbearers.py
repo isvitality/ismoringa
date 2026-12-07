@@ -113,60 +113,64 @@ def attach_prop(arm, hand_bone, prop_type, rgba):
     objs = []
 
     if prop_type == "sword":
-        mat_gold   = make_metal_mat("Mat_Blaze_Gold", (0.98, 0.74, 0.16, 1.0), 0.92, 0.18)
-        mat_grip   = make_metal_mat("Mat_Blaze_Grip", (0.28, 0.08, 0.05, 1.0), 0.15, 0.65)
-        mat_blade  = make_emissive_mat("Mat_Blaze_BladeCore", (1.0, 0.82, 0.22, 1.0), strength=2.6, roughness=0.14)
-        mat_flame1 = make_emissive_mat("Mat_Blaze_FlameHot",  (1.0, 0.94, 0.45, 1.0), strength=5.0, roughness=0.12)
-        mat_flame2 = make_emissive_mat("Mat_Blaze_FlameMid",  (1.0, 0.45, 0.04, 1.0), strength=4.6, roughness=0.16)
-        mat_flame3 = make_emissive_mat("Mat_Blaze_FlameRed",  (0.95, 0.16, 0.02, 1.0), strength=3.8, roughness=0.20)
+        mat_gold   = make_metal_mat("Mat_Blaze_Gold", (0.98, 0.72, 0.14, 1.0), 0.92, 0.18)
+        mat_grip   = make_metal_mat("Mat_Blaze_Grip", (0.26, 0.07, 0.04, 1.0), 0.15, 0.65)
+        mat_blade  = make_emissive_mat("Mat_Blaze_BladeCore", (1.0, 0.85, 0.18, 1.0), strength=2.4, roughness=0.12)
+        mat_flame1 = make_emissive_mat("Mat_Blaze_FlameGold", (1.0, 0.52, 0.02, 1.0), strength=2.6, roughness=0.14)
+        mat_flame2 = make_emissive_mat("Mat_Blaze_FlameOrange", (1.0, 0.22, 0.0, 1.0), strength=2.5, roughness=0.16)
+        mat_flame3 = make_emissive_mat("Mat_Blaze_FlameDeep", (0.92, 0.08, 0.0, 1.0), strength=2.2, roughness=0.20)
 
         # Pommel gem
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.028, location=(0, 0, -0.11))
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.026, location=(0, 0, -0.10))
         pom = bpy.context.active_object; pom.data.materials.append(mat_gold); objs.append(pom)
-        # Leather grip
-        bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.017, depth=0.17, location=(0, 0, -0.015))
+        # Leather grip centered at Z=0 so closed fist wraps right around it!
+        bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.018, depth=0.17, location=(0, 0, 0.0))
         grip = bpy.context.active_object; grip.data.materials.append(mat_grip); objs.append(grip)
-        # Swept Winged Golden Crossguard (left + right angled wings + center collar)
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.032, location=(0, 0, 0.08))
-        hub = bpy.context.active_object; hub.scale = (1.3, 0.75, 0.85); hub.data.materials.append(mat_gold); objs.append(hub)
+        # Swept Winged Golden Crossguard (book-accurate curved gold wings!)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.032, location=(0, 0, 0.09))
+        hub = bpy.context.active_object; hub.scale = (1.35, 0.78, 0.85); hub.data.materials.append(mat_gold); objs.append(hub)
         for side in (-1, 1):
             wing = add_curve_tube(
                 f"Blaze_Guard_Wing_{side}",
-                [(side * 0.015, 0, 0.08), (side * 0.075, 0, 0.095), (side * 0.135, 0, 0.13)],
-                radius=0.016, mat=mat_gold, taper=True
+                [(side * 0.015, 0, 0.09), (side * 0.080, 0, 0.105), (side * 0.145, 0, 0.145)],
+                radius=0.017, mat=mat_gold, taper=True
             )
             objs.append(wing)
-        # Sculpted Diamond-Profile Broadsword Blade
-        blade = build_diamond_blade("Blaze_Blade", length=0.66, width=0.046, thickness=0.016, mat=mat_blade, z_start=0.09)
+        # Bright White-Gold Inner Fire Blade Core
+        blade = build_diamond_blade("Blaze_Blade", length=0.68, width=0.052, thickness=0.018, mat=mat_blade, z_start=0.10)
         objs.append(blade)
-        # 10 Layered Organic Curved 3D Flame Tongues licking up both sides of the blade!
+        # Lush Outer Fiery Orange Flame Envelope (wider translucent-style diamond aura hugging the blade)
+        aura = build_diamond_blade("Blaze_Orange_Aura", length=0.74, width=0.082, thickness=0.012, mat=mat_flame2, z_start=0.11)
+        objs.append(aura)
+        # 12 Full, Sculpted Sweeping Orange & Gold Flame Plumes (matching Blaze's book sword!)
         flame_specs = [
-            # (side, z0, z1, flare_x, curl_y, rad, mat)
-            ( 1, 0.13, 0.34,  0.075,  0.025, 0.022, mat_flame2),
-            (-1, 0.16, 0.38, -0.078, -0.025, 0.022, mat_flame2),
-            ( 1, 0.26, 0.50,  0.082, -0.022, 0.020, mat_flame1),
-            (-1, 0.30, 0.54, -0.082,  0.022, 0.020, mat_flame1),
-            ( 1, 0.42, 0.66,  0.068,  0.024, 0.018, mat_flame2),
-            (-1, 0.46, 0.70, -0.068, -0.024, 0.018, mat_flame3),
-            ( 0, 0.56, 0.82,  0.020,  0.018, 0.018, mat_flame1),
-            ( 0, 0.60, 0.86, -0.022, -0.016, 0.014, mat_flame2),
-            ( 1, 0.18, 0.42,  0.095,  0.012, 0.013, mat_flame3),
-            (-1, 0.24, 0.48, -0.095, -0.012, 0.013, mat_flame3),
+            ( 1, 0.13, 0.36,  0.105,  0.026, 0.032, mat_flame2),
+            (-1, 0.15, 0.39, -0.105, -0.026, 0.032, mat_flame2),
+            ( 1, 0.25, 0.52,  0.115, -0.024, 0.030, mat_flame1),
+            (-1, 0.28, 0.55, -0.115,  0.024, 0.030, mat_flame1),
+            ( 1, 0.40, 0.68,  0.095,  0.026, 0.026, mat_flame2),
+            (-1, 0.44, 0.72, -0.095, -0.026, 0.026, mat_flame2),
+            ( 1, 0.20, 0.46,  0.130,  0.014, 0.020, mat_flame3),
+            (-1, 0.24, 0.50, -0.130, -0.014, 0.020, mat_flame3),
+            ( 1, 0.52, 0.78,  0.072, -0.018, 0.022, mat_flame3),
+            (-1, 0.55, 0.80, -0.072,  0.018, 0.022, mat_flame3),
+            ( 0, 0.58, 0.88,  0.024,  0.018, 0.024, mat_flame1),
+            ( 0, 0.62, 0.92, -0.026, -0.016, 0.018, mat_flame2),
         ]
         for idx, (s, z0, z1, fx, cy, rad, fmat) in enumerate(flame_specs):
-            zm1 = z0 + (z1 - z0) * 0.38
-            zm2 = z0 + (z1 - z0) * 0.72
+            zm1 = z0 + (z1 - z0) * 0.36
+            zm2 = z0 + (z1 - z0) * 0.70
             pts = [
-                (s * 0.022, 0.0, z0),
-                (fx * 0.85, cy, zm1),
-                (fx * 1.05, -cy * 0.6, zm2),
-                (fx * 0.35, cy * 0.4, z1),
+                (s * 0.024, 0.0, z0),
+                (fx * 0.82, cy, zm1),
+                (fx * 1.05, -cy * 0.55, zm2),
+                (fx * 0.32, cy * 0.35, z1),
             ]
             objs.append(add_curve_tube(f"Blaze_Flame_{idx}", pts, radius=rad, mat=fmat, taper=True))
-        # Floating glowing ember sparks
-        for idx, (ex, ey, ez) in enumerate([(0.11, 0.04, 0.36), (-0.11, -0.03, 0.48), (0.08, -0.05, 0.64), (-0.07, 0.05, 0.72), (0.02, 0.04, 0.86)]):
-            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.012, location=(ex, ey, ez))
-            sp = bpy.context.active_object; sp.data.materials.append(mat_flame1); objs.append(sp)
+        # Floating glowing orange & gold ember sparks
+        for idx, (ex, ey, ez) in enumerate([(0.14, 0.04, 0.34), (-0.14, -0.03, 0.46), (0.11, -0.05, 0.62), (-0.10, 0.05, 0.74), (0.03, 0.04, 0.90), (-0.05, -0.04, 0.82)]):
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.015, location=(ex, ey, ez))
+            sp = bpy.context.active_object; sp.data.materials.append(mat_flame2 if idx % 2 else mat_flame1); objs.append(sp)
 
     elif prop_type == "crystal":
         mat_ice1 = make_emissive_mat("Mat_Frost_Core",  (0.65, 0.96, 1.0, 1.0), strength=4.2, roughness=0.08)
@@ -267,17 +271,19 @@ def attach_prop(arm, hand_bone, prop_type, rgba):
     prop.name = f"Hero_Prop_{prop_type}"
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
 
-    # Orient naturally along the hand grip (extending forward & slightly upward in hero stance!)
+    # Orient naturally right inside the closed palm grip!
     prop.parent = arm
     prop.parent_type = 'BONE'
     prop.parent_bone = hand_bone.name
     prop.matrix_parent_inverse = (arm.matrix_world @ hand_bone.matrix).inverted()
-    prop.location = (arm.matrix_world @ hand_bone.head) + Vector((0.0, -0.02, 0.0))
-    # Point weapon forward-upward out of the closed palm (instead of sideways!)
-    prop.rotation_euler = Euler((math.radians(-62), math.radians(12), math.radians(-18)), 'XYZ')
+    # Seat hilt squarely INSIDE the palm (dropped down so fingers wrap against the leather grip!)
+    palm_center = (arm.matrix_world @ hand_bone.head).lerp(arm.matrix_world @ hand_bone.tail, 0.48)
+    prop.location = palm_center + Vector((0.02, -0.015, -0.055))
+    # Point weapon cleanly up-and-out along the heroic grip angle!
+    prop.rotation_euler = Euler((math.radians(-68), math.radians(14), math.radians(-12)), 'XYZ')
     return prop
 
-def build_nla_clips(arm):
+def build_nla_clips(arm, grip_right_hand=True):
     hips   = find_bone(arm, ["hips"])
     spine  = find_bone(arm, ["spine2", "spine1", "spine"])
     head   = find_bone(arm, ["head"])
@@ -286,23 +292,39 @@ def build_nla_clips(arm):
     l_fore = find_bone(arm, ["leftforearm", "forearm_l"])
     r_fore = find_bone(arm, ["rightforearm", "forearm_r"])
 
-    for b in [hips, spine, head, l_arm, r_arm, l_fore, r_fore]:
-        if b:
-            b.rotation_mode = 'XYZ'
+    # Collect right-hand finger bones so Blaze/Terra physically GRASP their weapon handle!
+    finger_bones = []
+    thumb_bones = []
+    for b in arm.pose.bones:
+        low = b.name.lower()
+        if "righthand" in low or "hand_r" in low:
+            if any(k in low for k in ["index", "middle", "ring", "pinky"]):
+                finger_bones.append(b)
+            elif "thumb" in low:
+                thumb_bones.append(b)
+
+    all_bones = [b for b in [hips, spine, head, l_arm, r_arm, l_fore, r_fore] if b] + finger_bones + thumb_bones
+    for b in all_bones:
+        b.rotation_mode = 'XYZ'
 
     def set_hero_a_pose():
         if l_arm:  l_arm.rotation_euler  = Euler((0.0, 0.0, math.radians(-52)), 'XYZ')
-        if r_arm:  r_arm.rotation_euler  = Euler((math.radians(-14), 0.0, math.radians(46)), 'XYZ')
+        if r_arm:  r_arm.rotation_euler  = Euler((math.radians(-18), 0.0, math.radians(44)), 'XYZ')
         if l_fore: l_fore.rotation_euler = Euler((0.0, math.radians(16), 0.0), 'XYZ')
-        if r_fore: r_fore.rotation_euler = Euler((math.radians(-18), math.radians(-22), 0.0), 'XYZ')
+        if r_fore: r_fore.rotation_euler = Euler((math.radians(-22), math.radians(-24), 0.0), 'XYZ')
         if spine:  spine.rotation_euler  = Euler((0.0, 0.0, 0.0), 'XYZ')
         if head:   head.rotation_euler   = Euler((0.0, 0.0, 0.0), 'XYZ')
         if hips:   hips.rotation_euler   = Euler((0.0, 0.0, 0.0), 'XYZ')
+        # Curl right-hand fingers into a firm heroic fist around the hilt!
+        curl_deg = 68.0 if grip_right_hand else 32.0
+        for fb in finger_bones:
+            fb.rotation_euler = Euler((math.radians(curl_deg), 0.0, 0.0), 'XYZ')
+        for tb in thumb_bones:
+            tb.rotation_euler = Euler((math.radians(24.0), math.radians(32.0), math.radians(-28.0)), 'XYZ')
 
     def key_all(frame):
-        for b in [hips, spine, head, l_arm, r_arm, l_fore, r_fore]:
-            if b:
-                b.keyframe_insert(data_path="rotation_euler", frame=frame)
+        for b in all_bones:
+            b.keyframe_insert(data_path="rotation_euler", frame=frame)
 
     if not arm.animation_data:
         arm.animation_data_create()
@@ -355,8 +377,8 @@ def render_qa_preview(hero_id):
     scene.render.resolution_x = 640
     scene.render.resolution_y = 640
     scene.render.film_transparent = True
-    bpy.ops.object.light_add(type='SUN', location=(2.5, -3.0, 4.0))
-    bpy.context.active_object.data.energy = 3.2
+    bpy.ops.object.light_add(type='SUN', location=(0.5, -4.0, 3.0), rotation=(math.radians(65), 0, 0))
+    bpy.context.active_object.data.energy = 3.8
     bpy.ops.object.camera_add(location=(0.15, -2.55, 0.95), rotation=(math.radians(84), 0, math.radians(4)))
     scene.camera = bpy.context.active_object
     scene.frame_set(15)
@@ -380,7 +402,7 @@ for hero_id, in_glb, out_glb, prop_type, rgba in HEROES:
     hand_bone = find_bone(arm, ["righthand", "hand_r"])
     if hand_bone:
         attach_prop(arm, hand_bone, prop_type, rgba)
-    build_nla_clips(arm)
+    build_nla_clips(arm, grip_right_hand=(prop_type in ("sword", "leaf")))
 
     # Export WebP-compressed GLB
     bpy.ops.export_scene.gltf(
