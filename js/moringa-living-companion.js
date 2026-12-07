@@ -1350,7 +1350,7 @@
         s.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';
         document.head.appendChild(s);
       }
-      const nextSrc = `${charObj.glb}?v=7`;
+      const nextSrc = `${charObj.glb}?v=8`;
       if (!activeMv) {
         modelWrap.innerHTML = `<model-viewer src="${nextSrc}" alt="${charObj.name}" autoplay animation-name="Idle_Breathe" camera-orbit="0deg 84deg 108%" field-of-view="34deg" exposure="1.25" environment-image="neutral" disable-zoom interaction-prompt="none" shadow-intensity="0.5"><div slot="progress-bar"></div></model-viewer>`;
         activeMv = modelWrap.querySelector('model-viewer');
