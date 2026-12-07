@@ -1358,6 +1358,11 @@
           activeMv.addEventListener('load', () => {
             const cur = CHARACTERS[activeCharId] || CHARACTERS.tree;
             tintModelIris(activeMv, cur.accent);
+            const avail = Array.isArray(activeMv.availableAnimations) ? activeMv.availableAnimations : [];
+            const clip = avail.includes('Idle_Breathe') ? 'Idle_Breathe' : (avail[0] || 'Idle_Breathe');
+            activeMv.setAttribute('animation-name', clip);
+            activeMv.animationName = clip;
+            if (typeof activeMv.play === 'function') activeMv.play();
           });
           activeMv.addEventListener('error', () => {
             modelWrap.style.display = 'none';
@@ -1394,7 +1399,13 @@
 
   function setModelAnimation(clipName) {
     const mv = modelWrap.querySelector('model-viewer');
-    if (mv) mv.setAttribute('animation-name', clipName);
+    if (mv) {
+      const avail = Array.isArray(mv.availableAnimations) ? mv.availableAnimations : [];
+      const target = avail.length === 0 || avail.includes(clipName) ? clipName : avail[0];
+      mv.setAttribute('animation-name', target);
+      mv.animationName = target;
+      if (typeof mv.play === 'function') mv.play();
+    }
   }
 
   function triggerTwirl() {
