@@ -108,6 +108,7 @@ export default async (request, context) => {
   <meta property="og:image:width" content="1080" />
   <meta property="og:image:height" content="1920" />
   <meta property="og:video" content="${reel.videoUrl}" />
+  <meta property="og:video:url" content="${reel.videoUrl}" />
   <meta property="og:video:secure_url" content="${reel.videoUrl}" />
   <meta property="og:video:type" content="video/mp4" />
   <meta property="og:video:width" content="1080" />
