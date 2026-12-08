@@ -235,21 +235,87 @@
     try { return localStorage.getItem(STORAGE_SLEEP) === '1'; } catch { return false; }
   })();
   let parked = (window.innerWidth < 768) || /^\/play\/(admin|recipes)/i.test(window.location.pathname);
-  const lasersEnabled = (() => {
+  const _urlQs = (() => {
+    try { return new URLSearchParams(window.location.search); } catch { return null; }
+  })();
+  const _hasLaserQs = Boolean(_urlQs && _urlQs.has('laser'));
+  const _hasCollisionQs = Boolean(_urlQs && (_urlQs.has('collision') || _urlQs.has('immersion')));
+  let lasersEnabled = (() => {
     try {
-      return new URLSearchParams(window.location.search).get('laser') === '1' || localStorage.getItem('is_li_laser_enabled') === '1';
+      if (_hasLaserQs) return _urlQs.get('laser') === '1';
+      return localStorage.getItem('is_li_laser_enabled') === '1';
     } catch {
       return false;
     }
   })();
-  const collisionFlowEnabled = (() => {
+  let collisionFlowEnabled = (() => {
     try {
-      const qs = new URLSearchParams(window.location.search);
-      return qs.get('collision') === '1' || qs.get('immersion') === '1' || localStorage.getItem('is_li_collision_enabled') === '1';
+      if (_hasCollisionQs) return _urlQs.get('collision') === '1' || _urlQs.get('immersion') === '1';
+      return localStorage.getItem('is_li_collision_enabled') === '1';
     } catch {
       return false;
     }
   })();
+  let hoverInfoEnabled = (() => {
+    try {
+      return localStorage.getItem('is_li_hover_info_enabled') !== '0';
+    } catch {
+      return true;
+    }
+  })();
+
+  function applyCompanionSettings(next, persistLocal = true) {
+    if (!next || typeof next !== 'object') return;
+    if (typeof next.lasersEnabled === 'boolean') {
+      lasersEnabled = next.lasersEnabled;
+      if (persistLocal) {
+        try { localStorage.setItem('is_li_laser_enabled', lasersEnabled ? '1' : '0'); } catch {}
+      }
+    }
+    if (typeof next.collisionFlowEnabled === 'boolean') {
+      collisionFlowEnabled = next.collisionFlowEnabled;
+      if (persistLocal) {
+        try { localStorage.setItem('is_li_collision_enabled', collisionFlowEnabled ? '1' : '0'); } catch {}
+      }
+    }
+    if (typeof next.hoverInfoEnabled === 'boolean') {
+      hoverInfoEnabled = next.hoverInfoEnabled;
+      if (persistLocal) {
+        try { localStorage.setItem('is_li_hover_info_enabled', hoverInfoEnabled ? '1' : '0'); } catch {}
+      }
+    }
+    try {
+      window.dispatchEvent(new CustomEvent('ismoringa:companion-settings', {
+        detail: { lasersEnabled, collisionFlowEnabled, hoverInfoEnabled },
+      }));
+    } catch {}
+  }
+
+  // Sync live across browser tabs (e.g. toggling in /play/admin immediately updates open ismoringa.com tabs)
+  window.addEventListener('storage', (ev) => {
+    if (ev.key === 'is_li_laser_enabled' && !_hasLaserQs) {
+      lasersEnabled = ev.newValue === '1';
+    } else if (ev.key === 'is_li_collision_enabled' && !_hasCollisionQs) {
+      collisionFlowEnabled = ev.newValue === '1';
+    } else if (ev.key === 'is_li_hover_info_enabled') {
+      hoverInfoEnabled = ev.newValue !== '0';
+    }
+  });
+
+  // Hydrate site-wide Admin settings asynchronously (URL query params still win for testing)
+  try {
+    fetch('/.netlify/functions/companion-settings', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((cfg) => {
+        if (!cfg || !cfg.ok) return;
+        applyCompanionSettings({
+          lasersEnabled: _hasLaserQs ? lasersEnabled : Boolean(cfg.lasersEnabled),
+          collisionFlowEnabled: _hasCollisionQs ? collisionFlowEnabled : Boolean(cfg.collisionFlowEnabled),
+          hoverInfoEnabled: cfg.hoverInfoEnabled !== false,
+        }, false);
+      })
+      .catch(() => {});
+  } catch {}
   let isHovering = false;
   let bubbleTimer = null;
   let activeCtaAction = null;
@@ -1859,6 +1925,7 @@
     let lastHoveredNode = null;
     let reactClearTimer = null;
     function triggerObjectReactBack(el, isBook, orbIcon) {
+      if (!lasersEnabled && !collisionFlowEnabled) return;
       if (lastReactEl) {
         lastReactEl.classList.remove('mc-book-react', 'mc-obj-react');
       }
@@ -1913,9 +1980,10 @@
         triggerObjectReactBack(target, isBook, orbIcon);
       }, 110);
 
-      // 2. Smart Thought Cloud Whisper (~320ms dwell with anti-spam cadence)
+      // 2. Smart Thought Cloud Whisper (~320ms dwell with anti-spam cadence) — STILL pops up even when lasers are OFF!
       clearTimeout(dwellTimer);
       dwellTimer = setTimeout(() => {
+        if (!hoverInfoEnabled || pageFormActive) return;
         const now = Date.now();
         const cooldown = target === lastHoveredNode ? 5500 : 2600;
         if (now - lastAutoWhisperAt < cooldown) return;
@@ -1953,7 +2021,9 @@
         } else if (txt.length > 3) {
           const heading = target.querySelector('h1,h2,h3,h4')?.textContent?.trim();
           const snippet = txt.slice(0, 120);
-          speakThought(`⚡ Laser locked on "${heading || snippet.slice(0, 32)}" — ${snippet}${txt.length > 120 ? '…' : ''}`, { label: '⚡ Live Page Scan', durationMs: 6800 });
+          const prefix = lasersEnabled ? '⚡ Laser locked on' : '✨';
+          const label = lasersEnabled ? '⚡ Live Page Scan' : '✨ Live Guide';
+          speakThought(`${prefix} "${heading || snippet.slice(0, 32)}" — ${snippet}${txt.length > 120 ? '…' : ''}`, { label, durationMs: 6800 });
         }
       }, 320);
     }, { passive: true });
@@ -2334,5 +2404,7 @@
     startAutoScrollLaserTour,
     fireMoringaLaser,
     findBestLiveDomMatch,
+    getSettings: () => ({ lasersEnabled, collisionFlowEnabled, hoverInfoEnabled }),
+    setSettings: (next) => applyCompanionSettings(next, true),
   };
 })();

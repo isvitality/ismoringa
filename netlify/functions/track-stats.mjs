@@ -69,7 +69,8 @@ export default async (request) => {
     ]);
 
     const events = eventsRes.ok ? await eventsRes.json() : [];
-    const links = linksRes.ok ? await linksRes.json() : [];
+    const rawLinks = linksRes.ok ? await linksRes.json() : [];
+    const links = Array.isArray(rawLinks) ? rawLinks.filter((l) => !String(l?.slug || '').startsWith('__sys_')) : [];
 
     const bySlug = {};
     const bySource = {};
