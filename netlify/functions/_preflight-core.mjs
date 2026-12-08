@@ -237,7 +237,7 @@ export async function run11PillarAudit(origin) {
           .catch(() => ({ ok: false, count: 0 }))
       : Promise.resolve({ ok: false, count: 0 }),
     supaUrl && supaHeaders
-      ? fetch(`${supaUrl}/rest/v1/qr_scan_events?select=id&limit=200`, {
+      ? fetch(`${supaUrl}/rest/v1/qr_scan_events?select=slug&limit=200`, {
           headers: supaHeaders,
           signal: AbortSignal.timeout(4000),
         })
