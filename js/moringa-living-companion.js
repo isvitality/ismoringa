@@ -242,6 +242,14 @@
       return false;
     }
   })();
+  const collisionFlowEnabled = (() => {
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      return qs.get('collision') === '1' || qs.get('immersion') === '1' || localStorage.getItem('is_li_collision_enabled') === '1';
+    } catch {
+      return false;
+    }
+  })();
   let isHovering = false;
   let bubbleTimer = null;
   let activeCtaAction = null;
@@ -1824,7 +1832,7 @@
     }
 
     function spawnObjectSparks(targetEl, isBook) {
-      if (isLiteDevice || !targetEl) return;
+      if (!collisionFlowEnabled || isLiteDevice || !targetEl) return;
       const r = targetEl.getBoundingClientRect();
       const cx = r.left + r.width * 0.5;
       const cy = r.top + Math.min(r.height * 0.45, 110);
