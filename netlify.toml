@@ -7,6 +7,44 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Layer 3: DEV Staging & Deploy Preview Context Flag
+[context.branch-deploy.environment]
+  IS_STAGING = "1"
+
+[context.deploy-preview.environment]
+  IS_STAGING = "1"
+
+# Vivace-Only 4-Layer Pre-Flight, Persistent Audit Log, Staging Gate & Edge IP Geo APIs
+[[redirects]]
+  from = "/api/preflight-audit"
+  to = "/.netlify/functions/preflight-audit"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/owner/founder-preflight"
+  to = "/.netlify/functions/founder-preflight"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/owner/preflight-logs"
+  to = "/.netlify/functions/preflight-logs"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/owner/staging-release-preflight"
+  to = "/.netlify/functions/staging-release-preflight"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/geo-stamp"
+  to = "/.netlify/functions/geo-stamp"
+  status = 200
+  force = true
+
 # Canonical www -> apex 301 redirect (Block E: Domain Flow Architecture)
 [[redirects]]
   from = "https://www.ismoringa.com/*"

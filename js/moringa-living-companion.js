@@ -1732,13 +1732,85 @@
     return false;
   }
 
-  function engagePoliteFormBackOff() {
+  // Unified findClearCornerAwayFrom(activeEl) Engine (Part 2.8 Section 5.4: br -> bl -> ur -> ul -> mr, 36px buffer)
+  const SPATIAL_FORM_SEL = 'input:not([type="hidden"]), textarea, select, form button, [data-form-zone="true"]';
+  let spatialDockTimer = null;
+
+  function findClearCornerAwayFrom(activeEl) {
+    const h = homeCoords();
+    const mob = isMobile();
+    const bw = mob ? 112 : 184;
+    const bh = mob ? 136 : 196;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = window.innerHeight;
+    const candidates = [
+      { x: h.x, y: h.y },                                               // br (home)
+      { x: mob ? 10 : 24, y: h.y },                                     // bl
+      { x: h.x, y: mob ? 92 : 104 },                                    // ur
+      { x: mob ? 10 : 24, y: mob ? 92 : 104 },                          // ul
+      { x: h.x, y: Math.max(92, Math.round((vh - bh) * 0.45)) },        // mr
+    ];
+
+    const rects = [];
+    if (activeEl && activeEl instanceof Element && !activeEl.closest('#is-moringa-companion')) {
+      const formWrap = activeEl.closest('form, [data-form-zone="true"]') || activeEl;
+      const ar = formWrap.getBoundingClientRect();
+      if (ar.width >= 4 && ar.height >= 4) {
+        rects.push({ left: ar.left - 36, right: ar.right + 36, top: ar.top - 36, bottom: ar.bottom + 36 });
+      }
+      const er = activeEl.getBoundingClientRect();
+      if (er.width >= 4 && er.height >= 4) {
+        rects.push({ left: er.left - 36, right: er.right + 36, top: er.top - 36, bottom: er.bottom + 36 });
+      }
+    }
+
+    const nodes = document.querySelectorAll(SPATIAL_FORM_SEL);
+    for (let i = 0; i < nodes.length; i++) {
+      const el = nodes[i];
+      if (el.closest('#is-moringa-companion')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) continue;
+      if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
+      rects.push({ left: r.left - 14, right: r.right + 14, top: r.top - 14, bottom: r.bottom + 14 });
+    }
+
+    if (rects.length === 0) return candidates[0];
+
+    const overlapsAny = (cx, cy) => {
+      const ax1 = cx;
+      const ay1 = cy;
+      const ax2 = cx + bw;
+      const ay2 = cy + bh;
+      for (let i = 0; i < rects.length; i++) {
+        const r = rects[i];
+        if (ax1 < r.right && ax2 > r.left && ay1 < r.bottom && ay2 > r.top) return true;
+      }
+      return false;
+    };
+
+    return candidates.find((c) => !overlapsAny(c.x, c.y)) || candidates[2];
+  }
+
+  function glideToCorner(corner) {
+    if (!corner || Math.hypot(corner.x - curX, corner.y - curY) <= 6) return;
+    targetX = corner.x;
+    targetY = corner.y;
+    curX = corner.x;
+    curY = corner.y;
+    root.classList.add('smooth-dock');
+    applyPosition();
+    updateCloudFlip();
+    clearTimeout(spatialDockTimer);
+    spatialDockTimer = setTimeout(() => root.classList.remove('smooth-dock'), 480);
+  }
+
+  function engagePoliteFormBackOff(activeEl) {
     clearTimeout(formBackOffTimer);
     isFormBackedOff = true;
     root.classList.add('mc-form-backoff');
     bubble.classList.add('mc-hidden');
     root.classList.remove('mc-ducking');
-    returnHomePerch();
+    glideToCorner(findClearCornerAwayFrom(activeEl || document.activeElement));
   }
 
   function schedulePoliteBackOffRelease() {
@@ -1747,18 +1819,19 @@
       if (!isExternalInteractiveWorkField(document.activeElement)) {
         isFormBackedOff = false;
         root.classList.remove('mc-form-backoff');
+        glideToCorner(findClearCornerAwayFrom(null));
       }
     }, 650);
   }
 
   document.addEventListener('focusin', (e) => {
     if (isExternalInteractiveWorkField(e.target)) {
-      engagePoliteFormBackOff();
+      engagePoliteFormBackOff(e.target);
     }
   });
   document.addEventListener('pointerdown', (e) => {
     if (isExternalInteractiveWorkField(e.target)) {
-      engagePoliteFormBackOff();
+      engagePoliteFormBackOff(e.target);
     }
   }, { passive: true });
   document.addEventListener('focusout', (e) => {
@@ -1767,65 +1840,11 @@
     }
   });
 
-  // Part 2.8 item 8: Spatial Form-Awareness Even in Calm Perch Mode (280ms scan)
-  // Checks visible external form fields/buttons against candidate perch corners (bottom-right -> bottom-left -> upper-right)
-  // so the 3D Being automatically glides to a clear corner if a form scrolls behind him, then returns home once clear.
-  const SPATIAL_FORM_SEL = 'input:not([type="hidden"]), textarea, select, form button, [data-form-zone="true"]';
-  let spatialDockTimer = null;
+  // Part 2.8 item 8: 280ms Spatial Form-Awareness Watcher while perched/resting
   function checkSpatialFormPerch() {
     if ((!parked && !isMobile()) || dragging || sleeping || isFormBackedOff) return;
     if (!bubble.classList.contains('mc-hidden')) return;
-    const h = homeCoords();
-    const mob = isMobile();
-    const bw = mob ? 112 : 184;
-    const bh = mob ? 136 : 196;
-    const vw = document.documentElement.clientWidth || window.innerWidth;
-    const vh = window.innerHeight;
-    const candidates = [
-      { x: h.x, y: h.y },
-      { x: mob ? 10 : 24, y: h.y },
-      { x: h.x, y: mob ? 92 : 104 },
-    ];
-
-    const nodes = document.querySelectorAll(SPATIAL_FORM_SEL);
-    const rects = [];
-    for (let i = 0; i < nodes.length; i++) {
-      const el = nodes[i];
-      if (el.closest('#is-moringa-companion')) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width < 4 || r.height < 4) continue;
-      if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
-      rects.push(r);
-    }
-
-    let chosen = candidates[0];
-    if (rects.length > 0) {
-      const pad = 12;
-      const overlapsAny = (cx, cy) => {
-        const ax1 = cx - pad;
-        const ay1 = cy - pad;
-        const ax2 = cx + bw + pad;
-        const ay2 = cy + bh + pad;
-        for (let i = 0; i < rects.length; i++) {
-          const r = rects[i];
-          if (ax1 < r.right && ax2 > r.left && ay1 < r.bottom && ay2 > r.top) return true;
-        }
-        return false;
-      };
-      chosen = candidates.find((c) => !overlapsAny(c.x, c.y)) || candidates[candidates.length - 1];
-    }
-
-    if (Math.hypot(chosen.x - curX, chosen.y - curY) > 6) {
-      targetX = chosen.x;
-      targetY = chosen.y;
-      curX = chosen.x;
-      curY = chosen.y;
-      root.classList.add('smooth-dock');
-      applyPosition();
-      updateCloudFlip();
-      clearTimeout(spatialDockTimer);
-      spatialDockTimer = setTimeout(() => root.classList.remove('smooth-dock'), 480);
-    }
+    glideToCorner(findClearCornerAwayFrom(null));
   }
   setInterval(checkSpatialFormPerch, 280);
 
