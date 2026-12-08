@@ -1,0 +1,411 @@
+<!-- shop.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop - The Arrival of the Moringa Trees</title>
+  <meta name="description" content="Explore I.S Moringa mixes, seeds, oil, and Lightbearer collector stickers — coming soon." />
+  <meta name="theme-color" content="#22543d" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="I.S Moringa" />
+  <meta property="og:title" content="Shop — I.S Moringa Products" />
+  <meta property="og:description" content="Moringa smoothie mixes, energy bites, seeds, oil, and Lightbearer stickers." />
+  <meta property="og:url" content="https://ismoringa.com/shop.html" />
+  <meta property="og:image" content="https://ismoringa.com/images/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    /* Smooth scroll */
+    html { scroll-behavior: smooth; }
+
+    /* Reset */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family:'Helvetica Neue',Arial,sans-serif; background:linear-gradient(to bottom,#fffbeb,#f0fdf4,#fff7ed); color:#333; overflow-x:hidden; }
+
+    /* Header & Navigation */
+    .site-header { position:absolute; top:0; left:0; width:100%; display:flex; justify-content:space-between; align-items:center; padding:1rem 2rem; z-index:10; }
+    .site-logo { display:inline-block; background:rgba(255,255,255,0.8); padding:.25rem .5rem; border-radius:.25rem; box-shadow:0 1px 4px rgba(0,0,0,0.2); }
+    .site-logo img { height:80px; width:auto; display:block; }
+    .nav-links { display:flex; gap:1.5rem; }
+    .nav-link { color:#fff; text-decoration:none; font-weight:bold; }
+    .nav-link:hover { text-decoration:underline; }
+    .hamburger { display:none; flex-direction:column; cursor:pointer; }
+    .hamburger .bar { width:25px; height:3px; background:#fff; margin:4px 0; transition:0.3s; }
+    @media(max-width:640px){
+      .nav-links{display:none;position:absolute;top:98px;right:1rem;flex-direction:column;background:rgba(0,0,0,0.88);padding:1rem;border-radius:0.5rem;z-index:30;}
+      .nav-links.active{display:flex;}
+      .hamburger{display:flex;position:relative;z-index:40;}
+    }
+
+    /* Sections */
+    section { text-align:center; }
+
+    /* Hero Section */
+    .hero{position:relative; padding:7rem 1rem; background:url('/images/morginabookbackground.webp') center/cover no-repeat;}
+    .hero::before,.hero::after{content:''; position:absolute; inset:0;}
+    .hero::before{background:rgba(255,255,255,0.6); z-index:1;}
+    .hero::after{background:rgba(0,0,0,0.2); z-index:2;}
+    .hero-content{position:relative; z-index:3;}
+    .hero-title-box{display:inline-block; background:rgba(72,187,120,0.7); padding:1rem 2rem; border-radius:0.5rem; color:#fff; text-shadow:0 0 6px rgba(0,0,0,0.6); margin-bottom:1rem;}
+    .hero-title-box h1{font-size:2.5rem;}
+    .hero-teaser{font-size:1.125rem; color:#fff; text-shadow:0 0 8px rgba(255,255,102,0.8); margin-bottom:2rem;}
+
+    /* Seeds at bottom */
+    .seeds-container { position:absolute; bottom:-11px; left:21%; transform:translateX(-50%); display:flex; gap:2rem; z-index:3; }
+    .seeds-container img { height:140px; width:auto; }
+    @media (max-width: 640px) {
+      .seeds-container { left:50% !important; transform:translateX(-50%) !important; gap:1rem; }
+      .seeds-container img { height:80px; }
+      .hero-teaser { margin-top:2rem; }
+    }
+
+    /* Parallax Strip */
+    .parallax-strip{position:relative; background:url('/images/universe.webp') center/cover fixed; padding:2rem 1rem; margin-bottom:1rem;}
+    .parallax-strip::before{content:''; position:absolute; inset:0; background:rgba(0,0,0,0.6); z-index:1;}
+    .heading-container{position:relative; z-index:2; display:inline-flex; align-items:center; gap:0.5rem; margin-bottom:1rem;}
+    .heading-container img{height:40px; width:auto;}
+    .products-heading{font-size:2rem; color:#ffd700; font-weight:bold; text-shadow:0 0 8px rgba(255,215,0,0.8);}
+    .product-note{position:relative; z-index:2; color:#fff; font-size:1rem; margin-top:0.5rem; text-shadow:0 0 6px rgba(0,0,0,0.8);}
+
+    /* Category Filters */
+    .category-filters { position:relative; z-index:2; display:flex; justify-content:center; gap:1rem; margin-bottom:1rem; }
+    .filter-btn {
+      padding:.5rem 1rem;
+      background:#48bb78;
+      color:#fff;
+      border:none;
+      border-radius:.25rem;
+      cursor:pointer;
+      font-weight:bold;
+      transition:background .3s;
+    }
+    .filter-btn.active,
+    .filter-btn:hover { background:#319546; }
+
+    /* Products Grid */
+    .products{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:2rem; max-width:1024px; margin:0 auto 4rem; padding:0 1rem;}
+    .product-card{background:#fff; border-radius:0.5rem; box-shadow:0 4px 6px rgba(0,0,0,0.1); overflow:hidden; position:relative; display:flex; flex-direction:column;}
+    .product-card img{width:100%; display:block;}
+    .hover-img{
+      position:absolute; top:40%; left:50%;
+      width:150px; height:auto; opacity:0;
+      transform:translate(-50%,-50%);
+      transition:opacity .3s ease;
+      object-fit:contain;
+      pointer-events:none;
+    }
+    .product-card:hover .hover-img{opacity:1;}
+
+    .product-info{padding:1rem; display:flex; flex-direction:column; justify-content:space-between; flex:1;}
+    .product-info h3{margin-bottom:.5rem; font-size:1.25rem;}
+    .product-info p{flex:1; margin-bottom:1rem; color:#555;}
+
+    /* hover-img override */
+    .product-card .hover-img {
+      width:150px;
+      height:auto;
+      object-fit:contain;
+    }
+
+    /* Buy button + icons inside */
+    .buy-button{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:.25rem;
+      font-size:1rem;
+      padding:.5rem 1rem;
+      background:#48bb78;
+      color:#fff;
+      text-decoration:none;
+      border-radius:.25rem;
+      font-weight:bold;
+      transition:background .2s ease;
+    }
+    .buy-button:hover { background:#319546; }
+    .buy-button img{width:50px;height:50px;object-fit:contain;}
+
+    /* Fade-up Utility */
+    .fade-up{opacity:0; transform:translateY(20px); transition:opacity .6s ease, transform .6s ease;}
+    .fade-up.visible{opacity:1; transform:translateY(0);}
+
+    /* Footer */
+    footer{padding:2rem 1rem; background:#f3f4f6; text-align:center;}
+    .links { margin-bottom: 1rem; }
+    .links a{margin:0 .5rem; color:#555; text-decoration:none;}
+    .links a:hover{text-decoration:underline;}
+    footer p { margin-top: 1rem; font-size: 0.875rem; color: #777; }
+    .logo{height:24px; vertical-align:middle; margin-left:.5rem;}
+  </style>
+</head>
+<body>
+
+  <!-- Header/Nav -->
+  <header class="site-header">
+    <a href="index.html" class="site-logo"><img decoding="async" fetchpriority="high" src="/images/ismoringalogo.png" alt="I.S Moringa Logo"></a>
+    <div class="hamburger" id="hamburger"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="shop.html" class="nav-link">Shop</a>
+      <a href="app.html" class="nav-link">App</a>
+      <a href="terms.html" class="nav-link">Terms</a>
+      <a href="contact.html" class="nav-link">Contact</a>
+      <a href="login.html" class="nav-link">Login</a>
+    </nav>
+  </header>
+
+  <!-- Hero + Seeds -->
+  <section class="hero fade-up">
+    <div class="hero-content">
+      <div class="hero-title-box"><h1>Shop (Coming Soon!)</h1></div>
+      <p class="hero-teaser">Get ready to bring home your favorite Lightbearer products. Stay tuned!</p>
+    </div>
+    <div class="seeds-container fade-up">
+      <img loading="lazy" decoding="async" src="/images/seedgroup1.webp" alt="Seed Group 1">
+      <img loading="lazy" decoding="async" src="/images/seedgroup2.webp" alt="Seed Group 2">
+      <img loading="lazy" decoding="async" src="/images/seedgroup3.webp" alt="Seed Group 3">
+    </div>
+  </section>
+
+  <!-- Universe Parallax + Filters -->
+  <section>
+    <div class="parallax-strip fade-up">
+
+      <div class="heading-container">
+        <img loading="lazy" decoding="async" src="/images/morginatreeicon.webp" alt="Tree Icon">
+        <div class="products-heading">Moringa Products</div>
+        <img loading="lazy" decoding="async" src="/images/isvitalityflow.png" alt="Vitality Logo">
+      </div>
+
+      <div class="category-filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="mixes">Mixes</button>
+        <button class="filter-btn" data-filter="stickers">Stickers</button>
+      </div>
+
+      <p class="product-note">All products are infused and encoded with Omni Vibrational Codex Intention Light Codes.</p>
+    </div>
+
+    <div class="products">
+      <!-- Mixes -->
+      <div class="product-card mixes fade-up">
+        <img loading="lazy" decoding="async" src="/images/morginasmoothiemixproduct.webp" alt="Smoothie Mix">
+        <img loading="lazy" decoding="async" src="/images/lumo.webp" class="hover-img" alt="Smoothie Ingredients">
+        <div class="product-info">
+          <h3>Moringa Smoothie Mix</h3>
+          <p>Boost your inner Lightbearer.</p>
+          <a href="contact.html?product=Moringa%20Smoothie%20Mix" class="buy-button">
+            <img loading="lazy" decoding="async" src="/images/morginatreeicon.webp" alt="Tree">
+            Coming Soon
+            <img loading="lazy" decoding="async" src="/images/isvitalitysphere.png" alt="Sphere">
+          </a>
+        </div>
+      </div>
+
+      <div class="product-card mixes fade-up">
+        <img loading="lazy" decoding="async" src="/images/morginabitesproduct.webp" alt="Energy Bites">
+        <img loading="lazy" decoding="async" src="/images/zyntrahovernew1.webp" class="hover-img" alt="Bites Ingredients">
+        <div class="product-info">
+          <h3>Moringa Energy Bites Pack</h3>
+          <p>Fuel up with bite-sized power.</p>
+          <a href="contact.html?product=Moringa%20Energy%20Bites%20Pack" class="buy-button">
+            <img loading="lazy" decoding="async" src="/images/morginatreeicon.webp" alt="Tree">
+            Coming Soon
+            <img loading="lazy" decoding="async" src="/images/isvitalitysphere.png" alt="Sphere">
+          </a>
+        </div>
+      </div>
+
+      <div class="product-card mixes fade-up">
+        <img loading="lazy" decoding="async" src="/images/morginachocolatemix.webp" alt="Chocolate Mix">
+        <img loading="lazy" decoding="async" src="/images/chocohovernew1.webp" class="hover-img" alt="Chocolate Ingredients">
+        <div class="product-info">
+          <h3>Moringa Chocolate Milk Mix</h3>
+          <p>Charge up with Choko power.</p>
+          <a href="contact.html?product=Moringa%20Chocolate%20Milk%20Mix" class="buy-button">
+            <img loading="lazy" decoding="async" src="/images/morginatreeicon.webp" alt="Tree">
+            Coming Soon
+            <img loading="lazy" decoding="async" src="/images/isvitalitysphere.png" alt="Sphere">
+          </a>
+        </div>
+      </div>
+
+      <div class="product-card mixes fade-up">
+        <img loading="lazy" decoding="async" src="/images/froskamoringapopsicles.webp" alt="Popsicle Mix">
+        <img loading="lazy" decoding="async" src="/images/froskanewhover3.webp" class="hover-img" alt="Popsicle Ingredients">
+        <div class="product-info">
+          <h3>Moringa Popsicle Mix</h3>
+          <p>Amp up with a Froska popsicle.</p>
+          <a href="contact.html?product=Moringa%20Popsicle%20Mix" class="buy-button">
+            <img loading="lazy" decoding="async" src="/images/morginatreeicon.webp" alt="Tree">
+            Coming Soon
+            <img loading="lazy" decoding="async" src="/images/isvitalitysphere.png" alt="Sphere">
+          </a>
+        </div>
+      </div>
+
+      <div class="product-card mixes fade-up">
+        <img loading="lazy" decoding="async" src="/images/morginapancakemix.webp" alt="Pancake Mix">
+        <img loading="lazy" decoding="async" src="/images/syranewhover1.webp" class="hover-img" alt="Pancake Ingredients">
+        <div class="product-info">
+          <h3>Moringa Pancake Mix</h3>
+          <p>Ignite energy with Lumina pancakes.</p>
+          <a href="contact.html?product=Moringa%20Pancake%20Mix" class="buy-button">
+            <img loading="lazy" decoding="async" src="/images/morginatreeicon.webp" alt="Tree">
+            Coming Soon
+            <img loading="lazy" decoding="async" src="/images/isvitalitysphere.png" alt="Sphere">
+          </a>
+        </div>
+      </div>
+
+      <div class="product-card mixes fade-up">
+        <img loading="lazy" decoding="async" src="/images/moringaseedsproduct.webp" alt="Pure Seeds">
+        <img loading="lazy" decoding="async" src="/images/morginatreehovernew1.webp" class="hover-img" alt="Seeds Close-up">
+        <div class="product-info">
+          <h3>Pure Moringa Seeds</h3>
+          <p>High-quality seeds for growth.</p>
+          <a href="contact.html?product=Pure%20Moringa%20Seeds" class="buy-button">
+            <img loading="lazy" decoding="async" src="/images/morginatreeicon.webp" alt="Tree">
+            Coming Soon
+            <img loading="lazy" decoding="async" src="/images/isvitalitysphere.png" alt="Sphere">
+          </a>
+        </div>
+      </div>
+
+      <div class="product-card mixes fade-up">
+        <img loading="lazy" decoding="async" src="/images/ismorginaoilbottle.webp" alt="Moringa Oil">
+        <img loading="lazy" decoding="async" src="/images/morginatreehovernew1.webp" class="hover-img" alt="Oil Dropper">
+        <div class="product-info">
+          <h3>Pure Moringa Oil</h3>
+          <p>Nourish your skin with oil.</p>
+          <a href="contact.html?product=Pure%20Moringa%20Oil" class="buy-button">
+            <img loading="lazy" decoding="async" src="/images/morginatreeicon.webp" alt="Tree">
+            Coming Soon
+            <img loading="lazy" decoding="async" src="/images/isvitalitysphere.png" alt="Sphere">
+          </a>
+        </div>
+      </div>
+
+      <!-- Stickers -->
+      <div class="product-card stickers fade-up">
+        <img loading="lazy" decoding="async" src="/images/Lumostickerfinal.webp" alt="Lumo Sticker">
+        <img loading="lazy" decoding="async" src="/images/morginatreehovernew1.webp" class="hover-img" alt="Lumo Sticker Hover">
+        <div class="product-info">
+          <h3>Lumo Sticker</h3>
+          <p>Badge up with Lumo level-1.</p>
+          <a href="contact.html?product=Lumo%20Sticker" class="buy-button">
+            <img loading="lazy" decoding="async" src="/images/morginatreeicon.webp" alt="Tree">
+            Coming Soon
+            <img loading="lazy" decoding="async" src="/images/isvitalitysphere.png" alt="Sphere">
+          </a>
+        </div>
+      </div>
+
+      <div class="product-card stickers fade-up">
+        <img loading="lazy" decoding="async" src="/images/Zyntrastickerfinal.webp" alt="Zyntra Sticker">
+        <img loading="lazy" decoding="async" src="/images/morginatreehovernew1.webp" class="hover-img" alt="Zyntra Hover">
+        <div class="product-info">
+          <h3>Zyntra Sticker</h3>
+          <p>Badge up with Zyntra level-2.</p>
+          <a href="contact.html?product=Zyntra%20Sticker" class="buy-button">
+            <img loading="lazy" decoding="async" src="/images/morginatreeicon.webp" alt="Tree">
+            Coming Soon
+            <img loading="lazy" decoding="async" src="/images/isvitalitysphere.png" alt="Sphere">
+          </a>
+        </div>
+      </div>
+
+      <div class="product-card stickers fade-up">
+        <img loading="lazy" decoding="async" src="/images/Chokostickerfinal.webp" alt="Choko Sticker">
+        <img loading="lazy" decoding="async" src="/images/morginatreehovernew1.webp" class="hover-img" alt="Choko Hover">
+        <div class="product-info">
+          <h3>Choko Sticker</h3>
+          <p>Badge up with Choko level-3.</p>
+          <a href="contact.html?product=Choko%20Sticker" class="buy-button">
+            <img loading="lazy" decoding="async" src="/images/morginatreeicon.webp" alt="Tree">
+            Coming Soon
+            <img loading="lazy" decoding="async" src="/images/isvitalitysphere.png" alt="Sphere">
+          </a>
+        </div>
+      </div>
+
+      <div class="product-card stickers fade-up">
+        <img loading="lazy" decoding="async" src="/images/Froskfinalsticker.webp" alt="Froska Sticker">
+        <img loading="lazy" decoding="async" src="/images/morginatreehovernew1.webp" class="hover-img" alt="Froska Hover">
+        <div class="product-info">
+          <h3>Froska Sticker</h3>
+          <p>Badge up with Froska level-4.</p>
+          <a href="contact.html?product=Froska%20Sticker" class="buy-button">
+            <img loading="lazy" decoding="async" src="/images/morginatreeicon.webp" alt="Tree">
+            Coming Soon
+            <img loading="lazy" decoding="async" src="/images/isvitalitysphere.png" alt="Sphere">
+          </a>
+        </div>
+      </div>
+
+      <div class="product-card stickers fade-up">
+        <img loading="lazy" decoding="async" src="/images/Luminastickerfinal.webp" alt="Lumina Sticker">
+        <img loading="lazy" decoding="async" src="/images/morginatreehovernew1.webp" class="hover-img" alt="Lumina Hover">
+        <div class="product-info">
+          <h3>Lumina Sticker</h3>
+          <p>Badge up with Lumina level-5.</p>
+          <a href="contact.html?product=Lumina%20Sticker" class="buy-button">
+            <img loading="lazy" decoding="async" src="/images/morginatreeicon.webp" alt="Tree">
+            Coming Soon
+            <img loading="lazy" decoding="async" src="/images/isvitalitysphere.png" alt="Sphere">
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="links">
+      <a href="/privacy.html">Privacy</a> &bull;
+      <a href="/terms.html">Terms</a> &bull;
+      <a href="/contact.html">Contact</a>
+    </div>
+    <p>Built by I.S Omni Intention Logic — Powered by Omni Realms <img loading="lazy" decoding="async" src="/images/isvitalityflow.png" alt="I.S Vitality Logo" class="logo"/></p>
+    <p>&copy; I.S Moringa 2025</p>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    document.getElementById('hamburger').addEventListener('click', ()=>
+      document.getElementById('navLinks').classList.toggle('active')
+    );
+
+    // Fade-up on scroll
+    document.querySelectorAll('.fade-up').forEach(el=>{
+      const obs = new IntersectionObserver(([e],o)=>{
+        if(e.isIntersecting){ e.target.classList.add('visible'); o.disconnect(); }
+      });
+      obs.observe(el);
+    });
+
+    // Category filter
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards   = document.querySelectorAll('.product-card');
+    buttons.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        buttons.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        cards.forEach(card=>{
+          const show = (filter==='all' || card.classList.contains(filter));
+          card.style.display = show ? 'flex' : 'none';
+          if (show) card.classList.add('visible');
+        });
+      });
+    });
+  </script>
+  <script src="/js/luxury-sound-engine.js" defer></script>
+  <script src="/js/moringa-living-companion.js" defer></script>
+</body>
+</html>

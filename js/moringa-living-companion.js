@@ -617,6 +617,47 @@
       transform: translateY(26px) scale(0.86);
       transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
+    #is-moringa-companion.mc-form-backoff {
+      opacity: 0.22;
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (max-width: 768px) {
+      #is-moringa-companion {
+        max-width: 112px;
+      }
+      #mc-thought-bubble {
+        bottom: 138px;
+        width: min(344px, calc(100vw - 20px));
+        max-width: calc(100vw - 20px);
+        transform-origin: bottom center;
+      }
+      #mc-thought-bubble .mc-cloud-inner {
+        padding: 20px 24px 18px 24px;
+      }
+      .mc-dock-bar {
+        gap: 3px;
+        max-width: 112px;
+      }
+      .mc-dock-ask {
+        padding: 3px 6px;
+        font-size: 8.5px;
+        white-space: nowrap;
+      }
+      .mc-dock-circle {
+        width: 18px;
+        height: 18px;
+        font-size: 8px;
+        flex-shrink: 0;
+      }
+      .mc-powered-by {
+        font-size: 7.5px;
+        max-width: 112px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
     #mc-thought-bubble:hover,
     #mc-thought-bubble:focus-within {
       opacity: 1;
@@ -1567,6 +1608,18 @@
   }
 
   function updateCloudFlip() {
+    if (isMobile()) {
+      // Mobile: mathematically center the Thought Cloud inside the viewport so it NEVER clips left or right!
+      bubble.classList.remove('flip-right', 'flip-down');
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const bubbleW = Math.min(344, vw - 20);
+      bubble.style.width = `${bubbleW}px`;
+      const desiredScreenLeft = Math.max(10, Math.round((vw - bubbleW) / 2));
+      bubble.style.left = `${(desiredScreenLeft - curX).toFixed(1)}px`;
+      bubble.style.right = 'auto';
+      return;
+    }
+    bubble.style.width = '';
     // TrueSpark Part 2: Wider 430px horizontal threshold & 365px vertical flip-below so top nav stays 100% clear!
     const flipRight = curX < 430;
     const flipDown = curY < 365;
@@ -1617,10 +1670,12 @@
 
   // Free-Flight Physics (TrueSpark 1-for-1: critically-damped lerp, holds still < 105px, viewport-clamped home perch)
   function homeCoords() {
-    const padX = isMobile() ? 104 : 224;
-    const padY = isMobile() ? 132 : 216;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const isPlayApp = /^\/play\b/i.test(window.location.pathname);
+    const padX = isMobile() ? 120 : 224;
+    const padY = isMobile() ? (isPlayApp ? 202 : 138) : 216;
     return {
-      x: Math.max(16, window.innerWidth - padX),
+      x: Math.max(8, vw - padX),
       y: Math.max(80, window.innerHeight - padY),
     };
   }
@@ -1668,7 +1723,9 @@
   function engagePoliteFormBackOff() {
     clearTimeout(formBackOffTimer);
     isFormBackedOff = true;
+    root.classList.add('mc-form-backoff');
     bubble.classList.add('mc-hidden');
+    root.classList.remove('mc-ducking');
     returnHomePerch();
   }
 
@@ -1677,6 +1734,7 @@
     formBackOffTimer = setTimeout(() => {
       if (!isExternalInteractiveWorkField(document.activeElement)) {
         isFormBackedOff = false;
+        root.classList.remove('mc-form-backoff');
       }
     }, 650);
   }
@@ -1871,6 +1929,7 @@
     ];
     if ('IntersectionObserver' in window) {
       const obs = new IntersectionObserver((entries) => {
+        if (isMobile() || isFormBackedOff) return;
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const id = entry.target.getAttribute('data-mc-sec');
@@ -2402,6 +2461,19 @@
     qaInput.addEventListener('focus', () => root.classList.add('mc-ducking'));
     qaInput.addEventListener('blur', () => root.classList.remove('mc-ducking'));
   }
+  bubble.addEventListener('focusin', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+      root.classList.add('mc-ducking');
+    }
+  });
+  bubble.addEventListener('focusout', () => {
+    setTimeout(() => {
+      const a = document.activeElement;
+      if (!a || !bubble.contains(a) || (a.tagName !== 'INPUT' && a.tagName !== 'TEXTAREA')) {
+        root.classList.remove('mc-ducking');
+      }
+    }, 50);
+  });
 
   // Initialize character & 1-time visitor-detected greeting (Desktop 1.4s Arrival Breath; Mobile stays Calm Concierge until tapped!)
   selectCharacter(activeCharId, false);

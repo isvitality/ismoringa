@@ -84,9 +84,9 @@
       transition: 0.3s;
     }
     @media(max-width: 640px) {
-      .nav-links { display: none; position: absolute; top: 60px; right: 2rem; flex-direction: column; background: rgba(0,0,0,0.7); padding: 1rem; border-radius: 0.5rem; }
+      .nav-links { display: none; position: absolute; top: 98px; right: 1rem; flex-direction: column; background: rgba(0,0,0,0.88); padding: 1rem; border-radius: 0.5rem; z-index: 30; }
       .nav-links.active { display: flex; }
-      .hamburger { display: flex; }
+      .hamburger { display: flex; position: relative; z-index: 40; }
     }
 
     section { padding: 4rem 1rem; text-align: center; }
@@ -372,12 +372,12 @@
     </div>
 
     <!-- Live Map & I.S. Omni Realms Banner -->
-    <div style="background: linear-gradient(135deg, #064e3b 0%, #14532d 55%, #78350f 100%); border-radius: 22px; padding: 2.25rem 2rem; color: #fffbeb; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; box-shadow: 0 20px 45px rgba(6, 78, 59, 0.22);">
-      <div style="display: flex; align-items: center; gap: 1.25rem; flex: 1 1 320px;">
-        <img loading="lazy" decoding="async" src="/images/isvitalityflow.png" alt="I.S. Omni Realms" style="height: 60px; width: auto; flex-shrink: 0;" />
-        <div>
-          <h3 style="margin: 0 0 0.35rem; font-size: 1.35rem; font-weight: 800; color: #fde68a;">Lightbearer Level-Up Cards &amp; Live 3D Global Map</h3>
-          <p style="margin: 0; font-size: 0.96rem; color: rgba(255, 251, 235, 0.9); line-height: 1.5;">
+    <div style="background: linear-gradient(135deg, #064e3b 0%, #14532d 55%, #78350f 100%); border-radius: 22px; padding: 1.75rem 1.25rem; color: #fffbeb; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; box-shadow: 0 20px 45px rgba(6, 78, 59, 0.22); max-width: 100%; box-sizing: border-box;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; flex: 1 1 240px; min-width: 0; max-width: 100%;">
+        <img loading="lazy" decoding="async" src="/images/isvitalityflow.png" alt="I.S. Omni Realms" style="height: 52px; width: auto; flex-shrink: 0;" />
+        <div style="min-width: 0; flex: 1 1 200px;">
+          <h3 style="margin: 0 0 0.35rem; font-size: 1.25rem; font-weight: 800; color: #fde68a; overflow-wrap: break-word;">Lightbearer Level-Up Cards &amp; Live 3D Global Map</h3>
+          <p style="margin: 0; font-size: 0.94rem; color: rgba(255, 251, 235, 0.9); line-height: 1.5; overflow-wrap: break-word;">
             Powered by <strong>I.S. Omni Realms</strong> logic — track your family&apos;s energy points and light up the world map.
           </p>
         </div>
