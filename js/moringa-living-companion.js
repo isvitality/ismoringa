@@ -1801,8 +1801,8 @@
     },
     shop: {
       match: /shop\.html/i,
-      label: 'Moringa Shop',
-      greeting: 'Welcome to the I.S Moringa Shop! Hover any Moringa Mix or Lightbearer Sticker and I’ll tell you its power — or filter Mixes & Stickers right here!',
+      label: 'Official Shop Hub',
+      greeting: 'Welcome to the I.S Moringa Shop! Official Lightbearer Family Apparel & Merch is LIVE right now at shop.ismoringa.com — plus you can preview our Coming Soon Moringa mixes & stickers below!',
     },
     app: {
       match: /app\.html/i,
@@ -1850,8 +1850,13 @@
   function answerReaderQuestion(raw) {
     const q = String(raw || '').trim().toLowerCase();
     if (!q) return;
+    if (/(go to|open|take me|show|buy).*(merch|apparel|shirt|hoodie|clothing|gear)/.test(q)) {
+      speakThought('Opening our LIVE Official Apparel & Merch store at shop.ismoringa.com right now! 👕✨', { durationMs: 3500 });
+      setTimeout(() => { window.open('/go/merch?utm_source=3d_companion&utm_medium=qa', '_blank', 'noopener,noreferrer'); }, 700);
+      return;
+    }
     if (/(go to|open|take me|show).*(shop|store|product|mix|sticker)/.test(q)) {
-      speakThought('Taking you to the I.S Moringa Shop right now! 🌿', { durationMs: 3000 });
+      speakThought('Taking you to the I.S Moringa Shop Hub (Live Apparel & Merch + Coming Soon Moringa Mixes)! 🌿', { durationMs: 3000 });
       setTimeout(() => { window.location.href = '/shop.html'; }, 850);
       return;
     }
@@ -1900,8 +1905,10 @@
     } else if (/tree|sacred|story|space|star|origin|begin/.test(q)) {
       selectCharacter('tree', false);
       speakThought('🌳 Born from seeds of starlight in deep space, the Moringa Trees journeyed past nebulae to Earth, sharing wisdom with Earth’s creatures and awakening the Lightbearers!', { durationMs: 10500 });
+    } else if (/merch|apparel|shirt|hoodie|clothing|gear/.test(q)) {
+      speakThought('👕 Official Lightbearer Family Apparel & Merch is LIVE NOW at shop.ismoringa.com! Say "open merch" to visit the store right away ✨', { durationMs: 9500 });
     } else if (/shop|mix|oil|seed|sticker|product/.test(q)) {
-      speakThought('Our Shop features 7 Moringa mixes/seeds/oil + 5 Lightbearer collector stickers (Levels 1–5), all encoded with Omni Vibrational Light Codes! Say "open shop" to browse 🌿', { durationMs: 9500 });
+      speakThought('🛍️ Official Family Apparel & Merch is LIVE NOW at shop.ismoringa.com — and our 7 organic Moringa mixes/seeds/oil + 5 Lightbearer collector stickers are Coming Soon! Say "open merch" or "open shop" 🌿', { durationMs: 9500 });
     } else if (/book|amazon|buy|chapter|bright star/.test(q)) {
       speakThought('📖 "The Arrival of the Moringa Trees" by Christopher Vivace & Jody Pope is a 124-page illustrated cosmic adventure + 5 interactive Moringa recipes—tap below to grab it on Amazon!', { durationMs: 10000 });
     } else if (/moringa|benefit|health|leaf|nutrition|recipe|points|level/.test(q)) {
@@ -2082,7 +2089,7 @@
           speakThought(pickRandomBookFact(), { label: '📖 Live Book Scan', durationMs: 8000 });
         } else if (target.matches('header a, nav a, .nav-link, .site-logo')) {
           if (low.includes('shop')) {
-            speakThought('🛍️ Heading to the Shop? Explore Lumo’s Smoothie Mix, Zyntra’s Energy Bites, Choko, Froska, Lumina & pure Moringa!', { label: '🛍️ Nav • Shop', durationMs: 6500 });
+            speakThought('🛍️ Heading to the Shop? Official Family Apparel & Merch is LIVE NOW at shop.ismoringa.com — plus preview Coming Soon Moringa mixes & stickers!', { label: '🛍️ Nav • Shop', durationMs: 6500 });
           } else if (low.includes('app')) {
             speakThought('📱 Ready for the Lightbearer Web App? Scan the QR code or reserve your VIP Early Access spot!', { label: '📱 Nav • App', durationMs: 6500 });
           } else if (low.includes('contact')) {

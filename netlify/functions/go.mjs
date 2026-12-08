@@ -14,6 +14,10 @@ const DEFAULT_LINKS = {
   audible: 'https://www.amazon.com/dp/B0F749658K',
   app: 'https://ismoringa.com/app.html?source=qr#early-access',
   shop: 'https://ismoringa.com/shop.html?source=qr',
+  merch: 'https://shop.ismoringa.com/',
+  apparel: 'https://shop.ismoringa.com/',
+  gear: 'https://shop.ismoringa.com/',
+  store: 'https://shop.ismoringa.com/',
   home: 'https://ismoringa.com/?source=qr',
   contact: 'https://ismoringa.com/contact.html?source=qr',
   // Level 1-5 Interactive Book QR Codes (auto-morphs the 3D Lightbearer!)
@@ -54,6 +58,7 @@ function sanitizeSlug(raw) {
 }
 
 async function lookupAndLogSupabase(slug, fallbackUrl, meta) {
+  if (slug.startsWith('__sys_')) return fallbackUrl;
   const supaUrl = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
   if (!supaUrl || !serviceKey) return fallbackUrl;
