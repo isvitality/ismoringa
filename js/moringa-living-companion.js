@@ -1767,6 +1767,68 @@
     }
   });
 
+  // Part 2.8 item 8: Spatial Form-Awareness Even in Calm Perch Mode (280ms scan)
+  // Checks visible external form fields/buttons against candidate perch corners (bottom-right -> bottom-left -> upper-right)
+  // so the 3D Being automatically glides to a clear corner if a form scrolls behind him, then returns home once clear.
+  const SPATIAL_FORM_SEL = 'input:not([type="hidden"]), textarea, select, form button, [data-form-zone="true"]';
+  let spatialDockTimer = null;
+  function checkSpatialFormPerch() {
+    if ((!parked && !isMobile()) || dragging || sleeping || isFormBackedOff) return;
+    if (!bubble.classList.contains('mc-hidden')) return;
+    const h = homeCoords();
+    const mob = isMobile();
+    const bw = mob ? 112 : 184;
+    const bh = mob ? 136 : 196;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = window.innerHeight;
+    const candidates = [
+      { x: h.x, y: h.y },
+      { x: mob ? 10 : 24, y: h.y },
+      { x: h.x, y: mob ? 92 : 104 },
+    ];
+
+    const nodes = document.querySelectorAll(SPATIAL_FORM_SEL);
+    const rects = [];
+    for (let i = 0; i < nodes.length; i++) {
+      const el = nodes[i];
+      if (el.closest('#is-moringa-companion')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) continue;
+      if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
+      rects.push(r);
+    }
+
+    let chosen = candidates[0];
+    if (rects.length > 0) {
+      const pad = 12;
+      const overlapsAny = (cx, cy) => {
+        const ax1 = cx - pad;
+        const ay1 = cy - pad;
+        const ax2 = cx + bw + pad;
+        const ay2 = cy + bh + pad;
+        for (let i = 0; i < rects.length; i++) {
+          const r = rects[i];
+          if (ax1 < r.right && ax2 > r.left && ay1 < r.bottom && ay2 > r.top) return true;
+        }
+        return false;
+      };
+      chosen = candidates.find((c) => !overlapsAny(c.x, c.y)) || candidates[candidates.length - 1];
+    }
+
+    if (Math.hypot(chosen.x - curX, chosen.y - curY) > 6) {
+      targetX = chosen.x;
+      targetY = chosen.y;
+      curX = chosen.x;
+      curY = chosen.y;
+      root.classList.add('smooth-dock');
+      applyPosition();
+      updateCloudFlip();
+      clearTimeout(spatialDockTimer);
+      spatialDockTimer = setTimeout(() => root.classList.remove('smooth-dock'), 480);
+    }
+  }
+  setInterval(checkSpatialFormPerch, 280);
+
   // Full Site-Wide Knowledge & Route Index (Main Site + /play/ Lightbearer Adventures App)
   const SITE_PAGES = {
     play_admin: {
