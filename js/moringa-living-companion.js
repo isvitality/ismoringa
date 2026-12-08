@@ -234,7 +234,14 @@
   let sleeping = (() => {
     try { return localStorage.getItem(STORAGE_SLEEP) === '1'; } catch { return false; }
   })();
-  let parked = /^\/play\/(admin|recipes)/i.test(window.location.pathname);
+  let parked = (window.innerWidth < 768) || /^\/play\/(admin|recipes)/i.test(window.location.pathname);
+  const lasersEnabled = (() => {
+    try {
+      return new URLSearchParams(window.location.search).get('laser') === '1' || localStorage.getItem('is_li_laser_enabled') === '1';
+    } catch {
+      return false;
+    }
+  })();
   let isHovering = false;
   let bubbleTimer = null;
   let activeCtaAction = null;
@@ -495,18 +502,29 @@
       box-shadow: 0 3px 10px rgba(0,0,0,0.35);
     }
 
-    /* Scalloped Puffy Cloud Thought Bubble (TrueSpark Crown Emerge -> Read -> Absorb Physics + Safe Zone) */
+    /* Scalloped Puffy Cloud Thought Bubble (TrueSpark Crown Emerge -> Read -> Absorb Physics + Safe Zone + z-40 Head Clearance) */
     #mc-thought-bubble {
       position: absolute;
-      bottom: 212px;
+      bottom: 218px;
       right: -12px;
       width: 396px;
       max-width: calc(100vw - 24px);
+      z-index: 40;
       pointer-events: auto;
+      touch-action: pan-y;
       color: #fff;
       opacity: 0.98;
       transform-origin: bottom right;
       transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1), transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #mc-orb-btn {
+      position: relative;
+      z-index: 30;
+      touch-action: pan-y;
+    }
+    #is-moringa-companion.mc-ducking .mc-stage {
+      transform: translateY(26px) scale(0.86);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     #mc-thought-bubble:hover,
     #mc-thought-bubble:focus-within {
@@ -1093,7 +1111,7 @@
 
   function fireMoringaLaser(targetEl, durationMs = 2600, orbIcon = '🌿') {
     clearLaserAndHalo();
-    if (!targetEl || isLiteDevice) return;
+    if (!lasersEnabled || !targetEl || isLiteDevice) return;
     if (/login\.html/i.test(window.location.pathname) || /^(INPUT|TEXTAREA|SELECT|LABEL)$/i.test(targetEl.tagName)) return;
     activeHaloEl = targetEl;
     targetEl._mcPrevShadow = targetEl.style.boxShadow || '';
@@ -1987,9 +2005,11 @@
   let shakeLastDir = 0;
   let shakeCount = 0;
   let shakeWindowStart = 0;
+  let hasUserMovedMouse = false;
 
   if (!isLiteDevice && !isMobile()) {
     window.addEventListener('pointermove', (e) => {
+      hasUserMovedMouse = true;
       pointerX = e.clientX;
       pointerY = e.clientY;
       // Track 4-shake shoo-away gesture
@@ -2057,8 +2077,8 @@
           modelWrap.style.transform = '';
           if (activeMv) activeMv.setAttribute('camera-orbit', '0deg 84deg 108%');
         }
-        // Continuous automatic edge-travel up/down page scrolling when gliding near top/bottom of viewport!
-        if (!parked && !isHovering && !isFormBackedOff && bubble.classList.contains('mc-hidden')) {
+        // Pointer-gated desktop-only edge scroll (Part 2.8: ZERO self-scrolling on mobile or before mouse movement!)
+        if (!isMobile() && hasUserMovedMouse && !parked && !isHovering && !isFormBackedOff && !laserOverlay && bubble.classList.contains('mc-hidden')) {
           const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
           if (pointerY > window.innerHeight - 76 && window.scrollY < maxScroll) {
             const speed = Math.min(12, Math.max(4, Math.round((pointerY - (window.innerHeight - 76)) * 0.16)));
@@ -2267,32 +2287,34 @@
     rec.start();
   });
 
-  // Initialize character & 1-time visitor-detected greeting
+  // Polite "Duck & Readjust" while typing inside the Thought Cloud Q&A input (Part 2.8)
+  if (qaInput) {
+    qaInput.addEventListener('focus', () => root.classList.add('mc-ducking'));
+    qaInput.addEventListener('blur', () => root.classList.remove('mc-ducking'));
+  }
+
+  // Initialize character & 1-time visitor-detected greeting (Desktop 1.4s Arrival Breath; Mobile stays Calm Concierge until tapped!)
   selectCharacter(activeCharId, false);
-  if (sleeping) orbBtn.style.opacity = '0.45';
+  if (sleeping) {
+    orbBtn.style.opacity = '0.55';
+    root.classList.add('mc-minimized');
+  }
 
   let tourStarted = false;
   function maybeStartGreeting() {
-    if (tourStarted || sleeping) return;
+    if (tourStarted || sleeping || isMobile() || isFormBackedOff) return;
     tourStarted = true;
     const pageInfo = getCurrentPageInfo();
     const ch = CHARACTERS[activeCharId] || CHARACTERS.tree;
     const msg = activeCharId === 'tree' ? pageInfo.greeting : ch.greeting;
-    speakThought(msg, { label: `${ch.id === 'tree' ? 'Sacred Tree' : ch.name} • ${pageInfo.label}`, durationMs: 9500 });
+    speakThought(msg, { label: `${ch.id === 'tree' ? 'Sacred Tree' : ch.name} • ${pageInfo.label}` });
     try { sessionStorage.setItem(STORAGE_TOUR + '_' + pageInfo.key, '1'); } catch {}
   }
 
   try {
     const pageKey = getCurrentPageInfo().key;
-    if (!sessionStorage.getItem(STORAGE_TOUR + '_' + pageKey)) {
-      const triggerOnce = () => {
-        maybeStartGreeting();
-        window.removeEventListener('pointermove', triggerOnce);
-        window.removeEventListener('touchstart', triggerOnce);
-      };
-      window.addEventListener('pointermove', triggerOnce, { passive: true, once: true });
-      window.addEventListener('touchstart', triggerOnce, { passive: true, once: true });
-      setTimeout(maybeStartGreeting, 2000);
+    if (!isMobile() && !sessionStorage.getItem(STORAGE_TOUR + '_' + pageKey)) {
+      setTimeout(maybeStartGreeting, 1400);
     }
   } catch {}
 
