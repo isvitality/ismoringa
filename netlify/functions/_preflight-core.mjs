@@ -236,14 +236,15 @@ export async function run11PillarAudit(origin) {
           .then(async (r) => ({ ok: r.ok, count: r.ok ? (await r.json()).length : 0 }))
           .catch(() => ({ ok: false, count: 0 }))
       : Promise.resolve({ ok: false, count: 0 }),
-    supaUrl && supaHeaders
-      ? fetch(`${supaUrl}/rest/v1/qr_scan_events?select=slug&limit=200`, {
-          headers: supaHeaders,
-          signal: AbortSignal.timeout(4000),
-        })
-          .then(async (r) => ({ ok: r.ok, count: r.ok ? (await r.json()).length : 0 }))
-          .catch(() => ({ ok: false, count: 0 }))
-      : Promise.resolve({ ok: false, count: 0 }),
+    fetch(`${base}/.netlify/functions/track-stats`, {
+      signal: AbortSignal.timeout(4000),
+    })
+      .then(async (r) => {
+        if (!r.ok) return { ok: false, count: 0 };
+        const d = await r.json();
+        return { ok: Boolean(d?.ok && d?.connected), count: Number(d?.totalClicks || 0) };
+      })
+      .catch(() => ({ ok: false, count: 0 })),
     getText(`${base}/`),
     getText(`${base}/shop.html`),
     headOk('https://shop.ismoringa.com/'),

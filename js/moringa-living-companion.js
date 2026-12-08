@@ -2159,7 +2159,7 @@
       // 2. Smart Thought Cloud Whisper (~320ms dwell with anti-spam cadence) — STILL pops up even when lasers are OFF!
       clearTimeout(dwellTimer);
       dwellTimer = setTimeout(() => {
-        if (!hoverInfoEnabled || pageFormActive) return;
+        if (!hoverInfoEnabled || isFormBackedOff) return;
         const now = Date.now();
         const cooldown = target === lastHoveredNode ? 5500 : 2600;
         if (now - lastAutoWhisperAt < cooldown) return;
