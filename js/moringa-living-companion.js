@@ -636,26 +636,38 @@
         padding: 20px 24px 18px 24px;
       }
       .mc-dock-bar {
-        gap: 3px;
+        gap: 4px;
         max-width: 112px;
+        width: 112px;
+        justify-content: center;
+      }
+      #mc-being-scroll-up,
+      #mc-being-scroll-down {
+        display: none !important;
       }
       .mc-dock-ask {
-        padding: 3px 6px;
-        font-size: 8.5px;
+        padding: 3px 7px;
+        font-size: 9px;
         white-space: nowrap;
+        max-width: 84px;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .mc-dock-circle {
-        width: 18px;
-        height: 18px;
-        font-size: 8px;
+        width: 20px;
+        height: 20px;
+        font-size: 9px;
         flex-shrink: 0;
       }
       .mc-powered-by {
         font-size: 7.5px;
         max-width: 112px;
+        width: 112px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+        text-align: center;
+        box-sizing: border-box;
       }
     }
     #mc-thought-bubble:hover,
