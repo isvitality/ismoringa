@@ -240,6 +240,7 @@
   })();
   const _hasLaserQs = Boolean(_urlQs && _urlQs.has('laser'));
   const _hasCollisionQs = Boolean(_urlQs && (_urlQs.has('collision') || _urlQs.has('immersion')));
+  const _hasEdgeScrollQs = Boolean(_urlQs && _urlQs.has('edgescroll'));
   let lasersEnabled = (() => {
     try {
       if (_hasLaserQs) return _urlQs.get('laser') === '1';
@@ -252,6 +253,14 @@
     try {
       if (_hasCollisionQs) return _urlQs.get('collision') === '1' || _urlQs.get('immersion') === '1';
       return localStorage.getItem('is_li_collision_enabled') === '1';
+    } catch {
+      return false;
+    }
+  })();
+  let edgeAutoScrollEnabled = (() => {
+    try {
+      if (_hasEdgeScrollQs) return _urlQs.get('edgescroll') === '1';
+      return localStorage.getItem('is_li_edge_scroll_enabled') === '1';
     } catch {
       return false;
     }
@@ -278,6 +287,12 @@
         try { localStorage.setItem('is_li_collision_enabled', collisionFlowEnabled ? '1' : '0'); } catch {}
       }
     }
+    if (typeof next.edgeAutoScrollEnabled === 'boolean') {
+      edgeAutoScrollEnabled = next.edgeAutoScrollEnabled;
+      if (persistLocal) {
+        try { localStorage.setItem('is_li_edge_scroll_enabled', edgeAutoScrollEnabled ? '1' : '0'); } catch {}
+      }
+    }
     if (typeof next.hoverInfoEnabled === 'boolean') {
       hoverInfoEnabled = next.hoverInfoEnabled;
       if (persistLocal) {
@@ -286,7 +301,7 @@
     }
     try {
       window.dispatchEvent(new CustomEvent('ismoringa:companion-settings', {
-        detail: { lasersEnabled, collisionFlowEnabled, hoverInfoEnabled },
+        detail: { lasersEnabled, collisionFlowEnabled, edgeAutoScrollEnabled, hoverInfoEnabled },
       }));
     } catch {}
   }
@@ -297,6 +312,8 @@
       lasersEnabled = ev.newValue === '1';
     } else if (ev.key === 'is_li_collision_enabled' && !_hasCollisionQs) {
       collisionFlowEnabled = ev.newValue === '1';
+    } else if (ev.key === 'is_li_edge_scroll_enabled' && !_hasEdgeScrollQs) {
+      edgeAutoScrollEnabled = ev.newValue === '1';
     } else if (ev.key === 'is_li_hover_info_enabled') {
       hoverInfoEnabled = ev.newValue !== '0';
     }
@@ -2155,8 +2172,8 @@
           modelWrap.style.transform = '';
           if (activeMv) activeMv.setAttribute('camera-orbit', '0deg 84deg 108%');
         }
-        // Pointer-gated desktop-only edge scroll (Part 2.8: ZERO self-scrolling on mobile or before mouse movement!)
-        if (!isMobile() && hasUserMovedMouse && !parked && !isHovering && !isFormBackedOff && !laserOverlay && bubble.classList.contains('mc-hidden')) {
+        // Opt-in desktop-only edge scroll (Part 2.8 item 6: OFF by default for 100% manual scroll control; opt-in via ?edgescroll=1 or localStorage.is_li_edge_scroll_enabled)
+        if (edgeAutoScrollEnabled && !isMobile() && hasUserMovedMouse && !parked && !isHovering && !isFormBackedOff && !laserOverlay && bubble.classList.contains('mc-hidden')) {
           const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
           if (pointerY > window.innerHeight - 76 && window.scrollY < maxScroll) {
             const speed = Math.min(12, Math.max(4, Math.round((pointerY - (window.innerHeight - 76)) * 0.16)));
@@ -2246,7 +2263,7 @@
     speakThought('Free-flight resumed! Glide your cursor around and I’ll fly right beside you ✨', { forceWake: true });
   });
 
-  // Tap companion to chime & speak next tip
+  // Tap companion to 1-tap toggle Thought Cloud open/close (Part 2.8 item 7)
   let tipIndex = 0;
   orbBtn.addEventListener('click', () => {
     if (sleeping) {
@@ -2254,12 +2271,27 @@
       try { localStorage.setItem(STORAGE_SLEEP, '0'); } catch {}
       orbBtn.style.opacity = '1';
     }
+    if (!bubble.classList.contains('mc-hidden')) {
+      bubble.classList.add('mc-hidden');
+      root.classList.remove('mc-ducking');
+      if (bubbleTimer) clearTimeout(bubbleTimer);
+      return;
+    }
     triggerTwirl();
     const ch = CHARACTERS[activeCharId] || CHARACTERS.tree;
     const msg = ch.tips[tipIndex % ch.tips.length];
     tipIndex++;
     speakThought(msg, { forceWake: true });
   });
+
+  // Click/tap anywhere outside the 3D Being & Thought Cloud immediately dismisses the cloud (Part 2.8 item 7)
+  document.addEventListener('pointerdown', (e) => {
+    if (bubble.classList.contains('mc-hidden')) return;
+    if (e.target && root.contains(e.target)) return;
+    bubble.classList.add('mc-hidden');
+    root.classList.remove('mc-ducking');
+    if (bubbleTimer) clearTimeout(bubbleTimer);
+  }, true);
 
   // Micro-controls
   btnClose.addEventListener('click', (e) => { e.stopPropagation(); bubble.classList.add('mc-hidden'); });
@@ -2404,7 +2436,7 @@
     startAutoScrollLaserTour,
     fireMoringaLaser,
     findBestLiveDomMatch,
-    getSettings: () => ({ lasersEnabled, collisionFlowEnabled, hoverInfoEnabled }),
+    getSettings: () => ({ lasersEnabled, collisionFlowEnabled, edgeAutoScrollEnabled, hoverInfoEnabled }),
     setSettings: (next) => applyCompanionSettings(next, true),
   };
 })();
