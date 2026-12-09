@@ -45,6 +45,13 @@
   status = 200
   force = true
 
+# Vivace-Only L.I. Creative Ad Engine & 2x/Day 3D Showstopper Routes
+[[redirects]]
+  from = "/api/owner/creative-ad-engine/*"
+  to = "/.netlify/functions/creative-ad-engine"
+  status = 200
+  force = true
+
 # Canonical www -> apex 301 redirect (Block E: Domain Flow Architecture)
 [[redirects]]
   from = "https://www.ismoringa.com/*"

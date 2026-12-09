@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Arrival of the Moringa Trees — Web App</title>
+  <meta name="description" content="Lightbearer Adventures Web App — coming soon! Scan the QR code or join the VIP email & SMS early access list." />
+  <meta name="theme-color" content="#22543d" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="I.S Moringa" />
+  <meta property="og:title" content="Lightbearer Adventures Web App — Early Access | I.S Moringa" />
+  <meta property="og:description" content="Your Lightbearer recipes, progress tracker & daily boosts—all in one place. Join the VIP early access list." />
+  <meta property="og:url" content="https://ismoringa.com/app.html" />
+  <meta property="og:image" content="https://ismoringa.com/images/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    /* Reset & smooth scroll */
+    html { scroll-behavior: smooth; }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family:'Helvetica Neue',Arial,sans-serif;
+      background: linear-gradient(to bottom,#fffbeb,#f0fdf4,#fff7ed);
+      color: #333; overflow-x: hidden;
+    }
+
+    /* ==== Header ==== */
+    .site-header {
+      position: absolute; top:0; left:0; width:100%;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 2rem; z-index: 20;
+    }
+    .site-logo {
+      display: inline-block;
+      background: rgba(255,255,255,0.8);
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.25rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .site-logo img {
+      height: 80px;
+      width: auto;
+      display: block;
+    }
+    .nav-links {
+      display: flex; gap: 1.5rem;
+      margin-left: auto;
+    }
+    .nav-link { color: #fff; text-decoration: none; font-weight: bold; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+    .nav-link:hover { text-decoration: underline; }
+    .hamburger { display: none; flex-direction: column; cursor: pointer; }
+    .hamburger .bar {
+      width: 25px; height: 3px; background: #fff;
+      margin: 4px 0; transition: 0.3s;
+    }
+    @media(max-width: 640px) {
+      .nav-links {
+        display: none; position: absolute; top: 90px; right: 2rem;
+        flex-direction: column; background: rgba(0,0,0,0.7);
+        padding: 1rem; border-radius: 0.5rem;
+      }
+      .nav-links.active { display: flex; }
+      .hamburger { display: flex; }
+    }
+
+    /* ==== Hero ==== */
+    .hero {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero picture,
+    .hero img.hero-img {
+      display: block; width:100%; height:auto;
+      opacity: 0; animation: heroFadeIn 1s forwards 0.5s;
+    }
+    @keyframes heroFadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    /* ==== Overlay "Welcome" + Early Access QR & Form ==== */
+    .overlay-section {
+      position: relative; margin-top: 0;
+      padding: 3.5rem 1rem 4rem; text-align: center;
+      background: url('/images/morginabookbackground.webp') center/cover no-repeat;
+      color: #fff; z-index: 5;
+    }
+    .overlay-section::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(16, 42, 28, 0.78), rgba(0, 0, 0, 0.68));
+      z-index: 1;
+    }
+    .overlay-section > * { position: relative; z-index: 2; }
+    .coming-soon-pill {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      border-radius: 9999px;
+      background: rgba(72, 187, 120, 0.25);
+      border: 1px solid rgba(154, 230, 180, 0.7);
+      color: #d9f99d;
+      font-size: 0.85rem;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .overlay-section h1 { font-size: 2.5rem; margin-bottom: 0.75rem; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+    .overlay-subtitle { font-size: 1.05rem; margin-bottom: .5rem; color: #e6fffa; }
+    .overlay-description { font-size: 1.125rem; margin-bottom: 2rem; color: #f0fdf4; max-width: 680px; margin-left: auto; margin-right: auto; }
+
+    /* Wrapped Early Access Showcase + Webform */
+    .early-access-wrapper {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 2rem;
+      align-items: center;
+      background: rgba(15, 32, 23, 0.76);
+      border: 1px solid rgba(154, 230, 180, 0.35);
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+      text-align: left;
+    }
+    .app-showcase-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.25rem;
+    }
+    .mobile-mockup {
+      display: block;
+      max-width: 190px;
+      width: 65%;
+      height: auto;
+      filter: drop-shadow(0 12px 24px rgba(0,0,0,0.45));
+    }
+    .qr-card {
+      background: #ffffff;
+      color: #1a202c;
+      padding: 1rem 1.15rem;
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+      max-width: 340px;
+      width: 100%;
+      text-align: left;
+    }
+    .qr-card img {
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      border-radius: 0.35rem;
+      border: 2px solid #e2e8f0;
+    }
+    .qr-card-text h4 {
+      font-size: 0.95rem;
+      color: #22543d;
+      margin-bottom: 0.25rem;
+    }
+    .qr-card-text p {
+      font-size: 0.8rem;
+      color: #4a5568;
+      line-height: 1.4;
+      margin-bottom: 0.35rem;
+    }
+    .qr-download-link {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: #2f855a;
+      text-decoration: none;
+    }
+    .qr-download-link:hover { text-decoration: underline; }
+
+    /* Early Access Form Card */
+    .early-access-form-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+    }
+    .early-access-form-card h2 {
+      font-size: 1.5rem;
+      color: #ffd700;
+      margin-bottom: 0.35rem;
+    }
+    .form-lead {
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      margin-bottom: 1.15rem;
+      line-height: 1.5;
+    }
+    .field-group { margin-bottom: 0.9rem; }
+    .field-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #d9f99d;
+      margin-bottom: 0.35rem;
+    }
+    .field-group input[type="text"],
+    .field-group input[type="email"],
+    .field-group input[type="tel"] {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border-radius: 0.4rem;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.95);
+      color: #1a202c;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    .field-group input:focus {
+      outline: 2px solid #48bb78;
+      border-color: #48bb78;
+    }
+    .consent-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin: 0.85rem 0 1.1rem;
+      font-size: 0.8rem;
+      color: #cbd5e0;
+      line-height: 1.4;
+    }
+    .consent-row input[type="checkbox"] {
+      margin-top: 0.15rem;
+      width: 16px;
+      height: 16px;
+      accent-color: #48bb78;
+      flex-shrink: 0;
+    }
+    .get-started-button {
+      display: inline-block;
+      width: 100%;
+      padding: .85rem 1.5rem;
+      background: linear-gradient(135deg, #48bb78, #2f855a);
+      color: #fff;
+      border: none;
+      border-radius: .45rem;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    .get-started-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .get-started-button:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .form-footnote {
+      margin-top: 0.65rem;
+      font-size: 0.75rem;
+      color: #a0aec0;
+      text-align: center;
+    }
+    .hidden-field { display: none; }
+    .status-banner {
+      display: none;
+      margin-bottom: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 0.45rem;
+      font-size: 0.9rem;
+      font-weight: bold;
+      line-height: 1.45;
+    }
+    .status-banner.success {
+      display: block;
+      background: rgba(34, 84, 61, 0.92);
+      color: #f0fdf4;
+      border: 1px solid #48bb78;
+    }
+    .status-banner.error {
+      display: block;
+      background: rgba(155, 44, 44, 0.92);
+      color: #fff5f5;
+      border: 1px solid #fc8181;
+    }
+
+    @media(max-width: 820px) {
+      .early-access-wrapper {
+        grid-template-columns: 1fr;
+        padding: 1.25rem;
+      }
+    }
+
+    /* ==== Benefits ==== */
+    .benefits {
+      padding: 4rem 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+      gap: 2rem; max-width: 1024px; margin: auto; text-align: center;
+    }
+    .benefit-card {
+      background: #fff; padding: 1.5rem; border-radius: .5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .benefit-card .icon { font-size: 3rem; margin-bottom: 1rem; }
+
+    /* ==== Transformations (5 together) ==== */
+    .transformations {
+      background: linear-gradient(to bottom,#d9f99d,#fef3c7);
+      padding: 4rem 1rem; text-align: center;
+    }
+    .transformations h2 {
+      font-size: 2rem; margin-bottom: 1.5rem; color: #22543d;
+    }
+    .grid-five {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(80px,1fr));
+      justify-items: center;
+      gap: 2rem; max-width: 800px; margin: auto;
+    }
+    .trans-card {
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .trans-icon {
+      width: 80px; height: 80px; border-radius: 9999px;
+      object-fit: cover; margin-bottom: .5rem;
+    }
+
+    /* ==== Level-Up Cards ==== */
+    .level-ups {
+      padding: 4rem 1rem; text-align: center;
+      max-width: 1024px; margin: auto;
+    }
+    .level-ups h2 {
+      font-size: 2rem; color: #22543d; margin-bottom: 1.5rem;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(160px,1fr));
+      gap: 1.5rem;
+    }
+    @media(max-width: 900px) {
+      .cards-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    }
+    @media(max-width: 640px) {
+      .grid-five { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+      .overlay-section h1 { font-size: 1.75rem; }
+      .qr-card { flex-direction: column; text-align: center; }
+    }
+    .card-up {
+      background: #fff; padding: 1rem; border-radius: .5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease; cursor: pointer;
+    }
+    .card-up:hover { animation: bounce 1s infinite; }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50%     { transform: translateY(-10px); }
+    }
+    .card-up.is-expanded {
+      transform: scale(1.2); z-index: 10; position: relative;
+    }
+    .card-up img {
+      width: 100%; height: auto; max-height: 180px;
+      object-fit: contain; margin-bottom: .75rem;
+    }
+    .card-up h3 { font-size: 1.25rem; margin-bottom: .5rem; color: #22543d; }
+    .card-up p  { font-size: .9rem; color: #555; }
+
+    /* ==== Mission ==== */
+    .mission {
+      background: #fff; padding: 4rem 1rem; text-align: center;
+    }
+    .mission h3 {
+      color: #22543d; font-size: 1.75rem; margin-bottom: 1rem;
+    }
+    .mission p {
+      max-width: 600px; margin: auto; color: #555; line-height: 1.6;
+    }
+
+    /* ==== Footer ==== */
+    footer {
+      padding: 2rem 1rem; background: #f3f4f6; text-align: center;
+    }
+    .links { margin-bottom: 1rem; }
+    .links a { margin: 0 .5rem; color: #555; text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+    footer p { margin-top: 1rem; font-size: 0.875rem; color: #777; }
+    .logo { height: 24px; vertical-align: middle; margin-left: 0.5rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Header/Nav -->
+  <header class="site-header">
+    <a href="index.html" class="site-logo"><img decoding="async" fetchpriority="high" src="/images/ismoringalogo.png" alt="I.S Moringa Logo"></a>
+    <div class="hamburger" id="hamburger">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </div>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="shop.html" class="nav-link">Shop</a>
+      <a href="app.html" class="nav-link">App</a>
+      <a href="terms.html" class="nav-link">Terms</a>
+      <a href="contact.html" class="nav-link">Contact</a>
+      <a href="login.html" class="nav-link">Login</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <picture>
+      <source media="(max-width:640px)" srcset="/images/backgroundnewmobilefinal1.webp">
+      <img loading="lazy" decoding="async" src="/images/appbackgroundnewfinal3.webp"
+           alt="Lightbearer Adventures App Preview"
+           class="hero-img">
+    </picture>
+  </section>
+
+  <!-- Overlay "Welcome" + QR Code + Early Access Email & SMS Webform -->
+  <section class="overlay-section" id="early-access">
+    <span class="coming-soon-pill">App Coming Soon &bull; Early Access Open</span>
+    <h1>Welcome to the Light Bearer Adventures</h1>
+    <p class="overlay-subtitle">
+      Web App Inspired By Our Book &ldquo;The Arrival of the Moringa Trees&rdquo;
+    </p>
+    <p class="overlay-description">
+      Your Lightbearer recipes, progress tracker &amp; daily boosts—all in one place. Scan the QR code or join the VIP list to get notified by email &amp; SMS the moment the app drops.
+    </p>
+
+    <div class="early-access-wrapper">
+      <!-- Left Column: Phone Mockup + Scannable QR Code -->
+      <div class="app-showcase-col">
+        <img loading="lazy" decoding="async" src="/images/Lightbearer_Adventures_ModernPhoneMockup.webp"
+             alt="Lightbearer Adventures Mobile App Mockup"
+             class="mobile-mockup"/>
+        <div class="qr-card">
+          <img loading="lazy" decoding="async" src="/images/app-download-qr.svg" alt="QR Code to join Lightbearer Adventures App Early Access" />
+          <div class="qr-card-text">
+            <h4>Scan for App Early Access</h4>
+            <p>Point your phone camera here to save your spot &amp; get the download link first.</p>
+            <a href="/images/app-download-qr.svg" download="ismoringa-app-qr.svg" class="qr-download-link">Download QR Code &darr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Email + Phone SMS Waitlist Form -->
+      <div class="early-access-form-card">
+        <h2>Join the Lightbearer VIP List</h2>
+        <p class="form-lead">Be first to unlock the app, starter recipes, and exclusive Moringa drops via email &amp; SMS.</p>
+        <div id="appFormStatus" class="status-banner" role="alert"></div>
+
+        <form id="appEarlyAccessForm" name="app-early-access" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+          <input type="hidden" name="form-name" value="app-early-access" />
+          <input type="hidden" name="source" id="leadSource" value="web" />
+          <input type="hidden" name="campaign" value="ismoringa_app_coming_soon" />
+          <input type="hidden" name="subject" value="New Lightbearer App Early Access Lead (%{submissionId})" />
+          <p class="hidden-field">
+            <label>Leave empty: <input name="bot-field" /></label>
+          </p>
+
+          <div class="field-group">
+            <label for="full_name">Full Name *</label>
+            <input type="text" id="full_name" name="full_name" placeholder="Your name" required autocomplete="name" />
+          </div>
+
+          <div class="field-group">
+            <label for="email">Email Address *</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+
+          <div class="field-group">
+            <label for="phone">Mobile Phone (for SMS Launch Alert)</label>
+            <input type="tel" id="phone" name="phone" placeholder="(555) 123-4567" autocomplete="tel" />
+          </div>
+
+          <label class="consent-row">
+            <input type="checkbox" id="sms_opt_in" name="sms_opt_in" value="yes" checked />
+            <span>Yes! Send me Lightbearer Adventures app launch updates &amp; Moringa offers by email and SMS. Msg &amp; data rates may apply; reply STOP anytime.</span>
+          </label>
+
+          <button type="submit" id="appSubmitBtn" class="get-started-button">Reserve My Early Access Spot</button>
+          <p class="form-footnote">We respect your privacy. Unsubscribe anytime.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits -->
+  <section id="benefits" class="benefits">
+    <div class="benefit-card">
+      <div class="icon">🌟</div>
+      <h3>Progress Tracker</h3>
+      <p>Log your recipes and watch your energy soar.</p>
+    </div>
+    <div class="benefit-card">
+      <div class="icon">🥣</div>
+      <h3>Recipe Builder</h3>
+      <p>Create &amp; customize nourishing blends to fuel your day.</p>
+    </div>
+    <div class="benefit-card">
+      <div class="icon">⚡</div>
+      <h3>Daily Light Boost</h3>
+      <p>Earn badges, set reminders, and celebrate every transformation.</p>
+    </div>
+  </section>
+
+  <!-- Transformations (5 Lightbearers) -->
+  <section class="transformations">
+    <h2>Eat. Transform. Shine.</h2>
+    <div class="grid-five">
+      <div class="trans-card">
+        <img loading="lazy" decoding="async" src="/images/lumosmoothie.webp" class="trans-icon" alt="Lumo"/><span>Lumo</span>
+      </div>
+      <div class="trans-card">
+        <img loading="lazy" decoding="async" src="/images/zyngraenergybite.webp" class="trans-icon" alt="Zyntra"/><span>Zyntra</span>
+      </div>
+      <div class="trans-card">
+        <img loading="lazy" decoding="async" src="/images/chokochocolate.webp" class="trans-icon" alt="Choko"/><span>Choko</span>
+      </div>
+      <div class="trans-card">
+        <img loading="lazy" decoding="async" src="/images/froskapopsicle.webp" class="trans-icon" alt="Froska"/><span>Froska</span>
+      </div>
+      <div class="trans-card">
+        <img loading="lazy" decoding="async" src="/images/syrapancake.webp" class="trans-icon" alt="Lumina"/><span>Lumina</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Level-Up Cards Section -->
+  <section id="level-ups" class="level-ups">
+    <h2>Level Up Journey</h2>
+    <div class="cards-grid">
+      <div class="card-up">
+        <img loading="lazy" decoding="async" src="/images/lumo_level1new_card.webp" alt="Lumo – Level 1"/>
+        <h3>Lumo – Level 1 Activation Preview</h3>
+        <p>Light Pulse Initiation</p>
+      </div>
+      <div class="card-up">
+        <img loading="lazy" decoding="async" src="/images/zyntra_level1_card.webp" alt="Zyntra – Level 1"/>
+        <h3>Zyntra – Level 1 Activation Preview</h3>
+        <p>Vital Spark</p>
+      </div>
+      <div class="card-up">
+        <img loading="lazy" decoding="async" src="/images/choko_level1_card.webp" alt="Choko – Level 1"/>
+        <h3>Choko – Level 1 Activation Preview</h3>
+        <p>Spark Initiation</p>
+      </div>
+      <div class="card-up">
+        <img loading="lazy" decoding="async" src="/images/froska_level1_card%20template3.webp" alt="Froska – Level 1"/>
+        <h3>Froska – Level 1 Activation Preview</h3>
+        <p>Vital Pulse Initiation</p>
+      </div>
+      <div class="card-up">
+        <img loading="lazy" decoding="async" src="/images/Lumina_level1_card.webp" alt="Lumina – Level 1"/>
+        <h3>Lumina – Level 1 Activation Preview</h3>
+        <p>Star Light Initiation</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission -->
+  <section class="mission">
+    <h3>Our Mission</h3>
+    <p>
+      At I.S Moringa, we believe every child holds the power of light within.
+      Through nourishing recipes and heroic stories, we build the next generation
+      of Lightbearers—strong, energized, and ready to shine.
+    </p>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="links">
+      <a href="/privacy.html">Privacy</a> &bull;
+      <a href="/terms.html">Terms</a> &bull;
+      <a href="/contact.html">Contact</a>
+    </div>
+    <p>Built by I.S Omni Intention Logic — Powered by Omni Realms <img loading="lazy" decoding="async" src="/images/isvitalityflow.png" alt="I.S Vitality Logo" class="logo"/></p>
+    <p>&copy; I.S Moringa 2025</p>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    document.getElementById('hamburger')
+      .addEventListener('click', () =>
+        document.getElementById('navLinks').classList.toggle('active')
+      );
+
+    // Click-to-enlarge level-up cards
+    document.querySelectorAll('.card-up').forEach(card => {
+      card.addEventListener('click', () => {
+        card.classList.toggle('is-expanded');
+      });
+    });
+
+    // Capture QR / UTM source param
+    const urlParams = new URLSearchParams(window.location.search);
+    const detectedSource = urlParams.get('source') || urlParams.get('utm_source') || 'web';
+    const sourceInput = document.getElementById('leadSource');
+    if (sourceInput) sourceInput.value = detectedSource;
+
+    // Dual-submit: Netlify Forms (guaranteed backup) + /.netlify/functions/lead-bridge (Opportunity Hunter / Omni Ops / Supabase)
+    const appForm = document.getElementById('appEarlyAccessForm');
+    const appStatus = document.getElementById('appFormStatus');
+    const appSubmitBtn = document.getElementById('appSubmitBtn');
+
+    appForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      appStatus.className = 'status-banner';
+      appStatus.textContent = '';
+      appSubmitBtn.disabled = true;
+      appSubmitBtn.textContent = 'Reserving your spot...';
+
+      const formData = new FormData(appForm);
+      const payload = {
+        full_name: formData.get('full_name'),
+        email: formData.get('email'),
+        phone: formData.get('phone'),
+        sms_opt_in: Boolean(formData.get('sms_opt_in')),
+        email_opt_in: true,
+        source: formData.get('source') || detectedSource,
+        campaign: formData.get('campaign') || 'ismoringa_app_coming_soon',
+        interest: 'Lightbearer Adventures Web App',
+        page_url: window.location.href,
+        'bot-field': formData.get('bot-field') || '',
+      };
+
+      try {
+        const [netlifyRes, bridgeRes] = await Promise.allSettled([
+          fetch('/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams(formData).toString(),
+          }),
+          fetch('/.netlify/functions/lead-bridge', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          }),
+        ]);
+
+        const netlifyOk = netlifyRes.status === 'fulfilled' && netlifyRes.value.ok;
+        const bridgeOk = bridgeRes.status === 'fulfilled' && bridgeRes.value.ok;
+
+        if (netlifyOk || bridgeOk) {
+          if (window.ISLuxurySound) window.ISLuxurySound.playUnlockChord();
+          appStatus.className = 'status-banner success';
+          appStatus.textContent = 'You are on the Lightbearer VIP Early Access list! Watch your inbox (and texts if you added your phone) for launch updates.';
+          appForm.reset();
+          if (sourceInput) sourceInput.value = detectedSource;
+        } else {
+          throw new Error('Both endpoints failed');
+        }
+      } catch (err) {
+        appStatus.className = 'status-banner error';
+        appStatus.textContent = 'Sorry, something went wrong saving your spot. Please try again in a moment.';
+      } finally {
+        appSubmitBtn.disabled = false;
+        appSubmitBtn.textContent = 'Reserve My Early Access Spot';
+      }
+    });
+  </script>
+  <script src="/js/ismoringa-reality-engine.js" defer></script>
+  <script src="/js/luxury-sound-engine.js" defer></script>
+  <script src="/js/moringa-living-companion.js" defer></script>
+</body>
+</html>
