@@ -6,6 +6,27 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   const STORAGE_KEY = 'ism_active_reality';
+  const FOUNDER_EMAIL = 'christophervivace72@gmail.com';
+
+  function isAdminViewer() {
+    try {
+      const appUserRaw = localStorage.getItem('moringa_app_user');
+      if (appUserRaw) {
+        const u = JSON.parse(appUserRaw);
+        const email = String(u?.email || '').trim().toLowerCase();
+        if (email === FOUNDER_EMAIL || u?.role === 'admin') return true;
+      }
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        if (k.startsWith('sb-') && k.endsWith('-auth-token')) {
+          const parsed = JSON.parse(localStorage.getItem(k) || '{}');
+          const email = String(parsed?.user?.email || parsed?.currentSession?.user?.email || '').trim().toLowerCase();
+          if (email === FOUNDER_EMAIL) return true;
+        }
+      }
+    } catch {}
+    return false;
+  }
 
   const REALITIES = {
     book: {
@@ -287,6 +308,16 @@
       )
       .join('');
 
+    const showAdminSwitcher = isAdminViewer();
+    const switcherHtml = showAdminSwitcher
+      ? `
+        <div class="ism-rw-switcher" role="navigation" aria-label="Switch I.S. Moringa Reality">
+          <span class="ism-rw-sw-label">🛡️ Admin Preview • Switch Reality:</span>
+          ${pillsHtml}
+        </div>
+      `
+      : '';
+
     const isExtSec = /^https?:\/\//i.test(r.secondaryHref);
     bar.innerHTML = `
       <div class="ism-rw-inner">
@@ -302,10 +333,7 @@
             <button type="button" class="ism-rw-close" id="ism-rw-close-btn" aria-label="Dismiss reality bar" title="Close">✕</button>
           </div>
         </div>
-        <div class="ism-rw-switcher" role="navigation" aria-label="Switch I.S. Moringa Reality">
-          <span class="ism-rw-sw-label">🌐 Unified I.S. Moringa Ecosystem • Switch Reality:</span>
-          ${pillsHtml}
-        </div>
+        ${switcherHtml}
       </div>
     `;
 
