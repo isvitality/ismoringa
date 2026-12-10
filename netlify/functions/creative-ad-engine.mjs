@@ -191,18 +191,26 @@ function getTemporalContext(now = new Date()) {
   return { iso: now.toISOString(), daypart, season, estHour: estH };
 }
 
-function computeNextPeakIso(peakHours) {
-  const now = new Date();
-  const candidates = (peakHours || ['14:00', '00:30']).map((hhmm) => {
-    const [hh, mm] = hhmm.split(':').map((n) => parseInt(n, 10) || 0);
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hh, mm, 0));
-    if (d.getTime() <= now.getTime() + 10 * 60 * 1000) {
-      d.setUTCDate(d.getUTCDate() + 1);
+function computeNextPeakIso(peakHours, bufferHours = 48) {
+  const safeBuffer = Math.max(24, Math.min(72, Number(bufferHours) || 48));
+  const earliest = new Date(Date.now() + safeBuffer * 60 * 60 * 1000);
+  const candidates = [];
+  for (let dayOffset = 0; dayOffset <= 2; dayOffset++) {
+    for (const hhmm of peakHours || ['14:00', '00:30']) {
+      const [hh, mm] = hhmm.split(':').map((n) => parseInt(n, 10) || 0);
+      const d = new Date(Date.UTC(
+        earliest.getUTCFullYear(),
+        earliest.getUTCMonth(),
+        earliest.getUTCDate() + dayOffset,
+        hh,
+        mm,
+        0
+      ));
+      if (d.getTime() >= earliest.getTime()) candidates.push(d);
     }
-    return d;
-  });
+  }
   candidates.sort((a, b) => a.getTime() - b.getTime());
-  return candidates[0].toISOString();
+  return (candidates[0] || earliest).toISOString();
 }
 
 async function readVaultState() {
@@ -393,7 +401,9 @@ export default async (request) => {
 
   const campaignSlug = `${reality.key}-${platform.id}-${new Date().toISOString().slice(0, 10)}`;
   const ctaUrl = `https://ismoringa.com/?reality=${reality.key}&utm_source=${platform.id}&utm_campaign=${campaignSlug}`;
-  const scheduledFor = computeNextPeakIso(reality.peakUtcHours);
+  const approvalBufferHours = Math.max(24, Math.min(72, Number(body.approvalBufferHours) || 48));
+  const approvalNotice = `Allow 24–72 hours for ad platform review & approval before live delivery (scheduled +${approvalBufferHours}h buffer — not instant).`;
+  const scheduledFor = computeNextPeakIso(reality.peakUtcHours, approvalBufferHours);
   const caption = `${hookText}\n\n👉 Enter your reality: ${ctaUrl}\n\n#ISMoringa #Lightbearers #Moringa #${reality.key}`;
 
   const trueSparkPayload = {
@@ -407,6 +417,9 @@ export default async (request) => {
       ? ['tiktok', 'instagram', 'youtube_shorts', 'facebook', 'telegram']
       : [platform.id],
     scheduledFor,
+    approvalBufferHours,
+    approvalWindow: '24-72h',
+    approvalNotice,
     source: 'ismoringa-creative-engine',
   };
 
@@ -457,6 +470,9 @@ export default async (request) => {
     reality: reality.key,
     platform: platform.id,
     scheduledFor,
+    approvalBufferHours,
+    approvalWindow: '24-72h',
+    approvalNotice,
     ctaUrl,
     caption,
     asset: chosenAsset,
