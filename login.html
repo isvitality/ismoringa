@@ -1,0 +1,518 @@
+<!-- login.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Login — Lightbearer Adventures | I.S Moringa</title>
+  <meta name="description" content="Sign in to the Lightbearer Adventures App portal (App Coming Soon — Admin & Team Access)." />
+  <meta name="theme-color" content="#22543d" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="canonical" href="https://ismoringa.com/login.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="I.S Moringa" />
+  <meta property="og:title" content="Sign In — Lightbearer Adventures | I.S Moringa" />
+  <meta property="og:description" content="Sign in to the I.S Moringa Lightbearer Adventures portal for recipes, 3D Guardians & the live World Map." />
+  <meta property="og:url" content="https://ismoringa.com/login.html" />
+  <meta property="og:image" content="https://ismoringa.com/images/og-cover.png" />
+  <meta property="og:image:secure_url" content="https://ismoringa.com/images/og-cover.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Lightbearer Adventures — I.S Moringa" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Sign In — Lightbearer Adventures | I.S Moringa" />
+  <meta name="twitter:description" content="Sign in to the I.S Moringa Lightbearer Adventures portal for recipes, 3D Guardians & the live World Map." />
+  <meta name="twitter:image" content="https://ismoringa.com/images/og-cover.png" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(to bottom, #fffbeb, #f0fdf4, #fff7ed);
+      color: #333;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .site-header {
+      position: absolute; top: 0; left: 0; width: 100%;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 2rem; z-index: 20;
+    }
+    .site-logo {
+      display: inline-block;
+      background: rgba(255,255,255,0.85);
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.25rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .site-logo img { height: 76px; width: auto; display: block; }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+    .nav-link { color: #fff; text-decoration: none; font-weight: bold; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+    .nav-link:hover { text-decoration: underline; }
+    .hamburger { display: none; flex-direction: column; cursor: pointer; }
+    .hamburger .bar { width: 25px; height: 3px; background: #fff; margin: 4px 0; transition: 0.3s; }
+    @media(max-width: 640px) {
+      .nav-links { display: none; position: absolute; top: 90px; right: 2rem; flex-direction: column; background: rgba(0,0,0,0.8); padding: 1rem; border-radius: 0.5rem; }
+      .nav-links.active { display: flex; }
+      .hamburger { display: flex; }
+    }
+
+    .login-hero {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8rem 1rem 4rem;
+      background: url('/images/morginabookbackground.webp') center/cover no-repeat;
+    }
+    .login-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(16, 42, 28, 0.8), rgba(0, 0, 0, 0.72));
+      z-index: 1;
+    }
+    .login-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 460px;
+      background: rgba(15, 32, 23, 0.86);
+      border: 1px solid rgba(154, 230, 180, 0.4);
+      border-radius: 1rem;
+      padding: 2rem;
+      color: #fff;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.85rem;
+      border-radius: 9999px;
+      background: rgba(72, 187, 120, 0.22);
+      border: 1px solid rgba(154, 230, 180, 0.65);
+      color: #d9f99d;
+      font-size: 0.78rem;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.85rem;
+    }
+    .login-card h1 { font-size: 1.85rem; color: #ffd700; margin-bottom: 0.4rem; }
+    .login-card .subtitle { font-size: 0.92rem; color: #e2e8f0; margin-bottom: 1.25rem; line-height: 1.5; }
+    .tab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .tab-btn {
+      padding: 0.6rem;
+      border-radius: 0.4rem;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.06);
+      color: #e2e8f0;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #48bb78;
+      border-color: #48bb78;
+      color: #fff;
+    }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: 0.85rem; font-weight: bold; color: #d9f99d; margin-bottom: 0.35rem; }
+    .field input {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.4rem;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.95);
+      color: #1a202c;
+      font-size: 0.95rem;
+    }
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrap input {
+      padding-right: 2.85rem;
+    }
+    .toggle-password-btn {
+      position: absolute;
+      right: 0.45rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2.15rem;
+      height: 2.15rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: 0.35rem;
+      color: #4a5568;
+      cursor: pointer;
+      transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1), background 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toggle-password-btn:hover {
+      color: #22543d;
+      background: rgba(72, 187, 120, 0.14);
+    }
+    .toggle-password-btn:active {
+      transform: translateY(-50%) scale(0.94);
+    }
+    .toggle-password-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 0.85rem 1.25rem;
+      background: linear-gradient(135deg, #48bb78, #2f855a);
+      color: #fff;
+      border: none;
+      border-radius: 0.45rem;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary {
+      width: 100%;
+      margin-top: 0.65rem;
+      padding: 0.7rem 1rem;
+      background: transparent;
+      color: #d9f99d;
+      border: 1px solid rgba(154, 230, 180, 0.55);
+      border-radius: 0.45rem;
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: rgba(72, 187, 120, 0.15); }
+    .status {
+      display: none;
+      margin-bottom: 1rem;
+      padding: 0.8rem 1rem;
+      border-radius: 0.45rem;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .status.info { display: block; background: rgba(49, 130, 206, 0.25); border: 1px solid #63b3ed; color: #ebf8ff; }
+    .status.success { display: block; background: rgba(34, 84, 61, 0.9); border: 1px solid #48bb78; color: #f0fdf4; }
+    .status.error { display: block; background: rgba(155, 44, 44, 0.9); border: 1px solid #fc8181; color: #fff5f5; }
+    .portal-box { display: none; }
+    .portal-box.active { display: block; }
+    .portal-user {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(154, 230, 180, 0.3);
+      border-radius: 0.5rem;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .back-link { display: block; margin-top: 1.1rem; text-align: center; font-size: 0.85rem; color: #9ae6b4; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    footer { padding: 1.75rem 1rem; background: #f3f4f6; text-align: center; }
+    .links { margin-bottom: 0.75rem; }
+    .links a { margin: 0 0.5rem; color: #555; text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+    footer p { margin-top: 0.5rem; font-size: 0.85rem; color: #777; }
+    .logo { height: 22px; vertical-align: middle; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="site-logo"><img decoding="async" fetchpriority="high" src="/images/ismoringalogo.png" alt="I.S Moringa Logo"></a>
+    <nav>
+      <div class="hamburger" id="hamburger"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="shop.html" class="nav-link">Shop</a>
+        <a href="app.html" class="nav-link">App</a>
+        <a href="terms.html" class="nav-link">Terms</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <a href="login.html" class="nav-link">Login</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="login-hero">
+    <div class="login-card">
+      <span class="badge">App Coming Soon &bull; Admin &amp; Team Access</span>
+      <h1>App Sign In</h1>
+      <p class="subtitle">The Lightbearer Adventures App is coming soon! Admins &amp; authorized team members can sign in below. <a href="app.html#early-access" style="color:#d9f99d;font-weight:bold;">Join the VIP Early Access list &rarr;</a></p>
+
+      <div id="authStatus" class="status" role="alert"></div>
+
+      <!-- Auth Form -->
+      <div id="authFormSection">
+        <div class="tab-row" id="authTabs" style="display:none;">
+          <button type="button" class="tab-btn active" id="tabSignIn">Sign In</button>
+          <button type="button" class="tab-btn" id="tabSignUp">Create Account</button>
+        </div>
+
+        <form id="loginForm">
+          <div class="field">
+            <label for="authEmail">Email Address</label>
+            <input type="email" id="authEmail" required placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="field" id="passwordField">
+            <label for="authPassword">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="authPassword" required placeholder="Enter password" autocomplete="current-password" />
+              <button type="button" id="togglePasswordBtn" class="toggle-password-btn" aria-label="Show password" aria-pressed="false" title="Show password">
+                <svg id="eyeIconShow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg id="eyeIconHide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                  <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" id="authSubmitBtn" class="btn-primary">Sign In to Lightbearer App</button>
+          <button type="button" id="magicLinkBtn" class="btn-secondary">Send Magic Link &amp; 6-Digit Code</button>
+        </form>
+
+        <!-- 6-Digit Magic Code Verification (shown after sending Magic Link) -->
+        <div id="otpSection" style="display:none;margin-top:1.15rem;padding-top:1.15rem;border-top:1px solid rgba(255,255,255,0.16);">
+          <div class="field">
+            <label for="otpToken">Or Enter 6-Digit Code From Email</label>
+            <input type="text" id="otpToken" inputmode="numeric" maxlength="8" placeholder="123456" autocomplete="one-time-code" style="letter-spacing:0.22em;text-align:center;font-weight:bold;font-family:'Courier New',monospace;" />
+          </div>
+          <button type="button" id="verifyOtpBtn" class="btn-primary">Verify Code &amp; Sign In</button>
+        </div>
+      </div>
+
+      <!-- Signed-in Portal -->
+      <div id="portalSection" class="portal-box">
+        <div class="portal-user">
+          <div><strong>Signed in as:</strong> <span id="userEmail"></span></div>
+          <div><strong>User ID:</strong> <span id="userId" style="font-size:0.8rem;opacity:0.85;"></span></div>
+          <div><strong>Status:</strong> Lightbearer Active</div>
+        </div>
+        <a href="/play/dashboard" class="btn-primary" style="display:block;text-align:center;text-decoration:none;margin-bottom:0.65rem;">Open Lightbearer App Dashboard</a>
+        <a href="/play/admin" class="btn-secondary" style="display:block;text-align:center;text-decoration:none;margin-bottom:0.65rem;">Open Admin Dashboard</a>
+        <button type="button" id="signOutBtn" class="btn-secondary">Sign Out</button>
+      </div>
+
+      <a href="app.html#early-access" class="back-link">&larr; Back to App Coming Soon &amp; Early Access</a>
+    </div>
+  </main>
+
+  <footer>
+    <div class="links">
+      <a href="/privacy.html">Privacy</a> &bull;
+      <a href="/terms.html">Terms</a> &bull;
+      <a href="/contact.html">Contact</a>
+    </div>
+    <p>Built by I.S Omni Intention Logic — Powered by Omni Realms <img loading="lazy" decoding="async" src="/images/isvitalityflow.png" alt="I.S Vitality Logo" class="logo"/></p>
+    <p>&copy; I.S Moringa 2025</p>
+  </footer>
+
+  <script>
+    document.getElementById('hamburger').addEventListener('click', () =>
+      document.getElementById('navLinks').classList.toggle('active')
+    );
+
+    const authStatus = document.getElementById('authStatus');
+    const authFormSection = document.getElementById('authFormSection');
+    const portalSection = document.getElementById('portalSection');
+    const userEmailEl = document.getElementById('userEmail');
+    const userIdEl = document.getElementById('userId');
+    const loginForm = document.getElementById('loginForm');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const magicLinkBtn = document.getElementById('magicLinkBtn');
+    const tabSignIn = document.getElementById('tabSignIn');
+    const tabSignUp = document.getElementById('tabSignUp');
+    const authTabs = document.getElementById('authTabs');
+    const signOutBtn = document.getElementById('signOutBtn');
+    const authPasswordInput = document.getElementById('authPassword');
+    const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+    const eyeIconShow = document.getElementById('eyeIconShow');
+    const eyeIconHide = document.getElementById('eyeIconHide');
+
+    togglePasswordBtn.addEventListener('click', () => {
+      const isHidden = authPasswordInput.type === 'password';
+      authPasswordInput.type = isHidden ? 'text' : 'password';
+      eyeIconShow.style.display = isHidden ? 'none' : 'block';
+      eyeIconHide.style.display = isHidden ? 'block' : 'none';
+      togglePasswordBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      togglePasswordBtn.setAttribute('title', isHidden ? 'Hide password' : 'Show password');
+      togglePasswordBtn.setAttribute('aria-pressed', String(isHidden));
+    });
+
+    let mode = 'signin';
+    let allowPublicSignups = false;
+    let sb = null;
+
+    function showStatus(type, msg) {
+      authStatus.className = `status ${type}`;
+      authStatus.textContent = msg;
+    }
+
+    function setSignedIn(user) {
+      if (user) {
+        authFormSection.style.display = 'none';
+        portalSection.classList.add('active');
+        userEmailEl.textContent = user.email || 'Member';
+        userIdEl.textContent = user.id || '';
+      } else {
+        authFormSection.style.display = 'block';
+        portalSection.classList.remove('active');
+      }
+    }
+
+    tabSignIn.addEventListener('click', () => {
+      mode = 'signin';
+      tabSignIn.classList.add('active');
+      tabSignUp.classList.remove('active');
+      authSubmitBtn.textContent = 'Sign In to Lightbearer App';
+    });
+
+    tabSignUp.addEventListener('click', () => {
+      mode = 'signup';
+      tabSignUp.classList.add('active');
+      tabSignIn.classList.remove('active');
+      authSubmitBtn.textContent = 'Create Lightbearer Account';
+    });
+
+    async function initSupabase() {
+      try {
+        const res = await fetch('/.netlify/functions/public-config');
+        const cfg = await res.json();
+        allowPublicSignups = Boolean(cfg.allowPublicSignups);
+        if (authTabs) {
+          authTabs.style.display = allowPublicSignups ? 'grid' : 'none';
+        }
+        if (!cfg.supabaseConfigured) {
+          return;
+        }
+        sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+        const { data: { session } } = await sb.auth.getSession();
+        if (session?.user) {
+          setSignedIn(session.user);
+        }
+        sb.auth.onAuthStateChange((_event, newSession) => {
+          setSignedIn(newSession?.user || null);
+        });
+      } catch (err) {
+        console.warn('Auth config not yet available');
+      }
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sb) {
+        showStatus('error', 'Sign-in is currently unavailable. Please try again shortly.');
+        return;
+      }
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      authSubmitBtn.disabled = true;
+
+      try {
+        if (mode === 'signin' || !allowPublicSignups) {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          showStatus('success', 'Welcome back, Lightbearer!');
+          setSignedIn(data.user);
+        } else {
+          const { error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: `${window.location.origin}/login.html` }
+          });
+          if (error) throw error;
+          showStatus('success', 'Account created! Check your email to confirm and sign in.');
+        }
+      } catch (err) {
+        showStatus('error', err.message || 'Authentication failed.');
+      } finally {
+        authSubmitBtn.disabled = false;
+      }
+    });
+
+    magicLinkBtn.addEventListener('click', async () => {
+      if (!sb) {
+        showStatus('error', 'Supabase is not connected yet.');
+        return;
+      }
+      const email = document.getElementById('authEmail').value.trim();
+      if (!email) {
+        showStatus('error', 'Please enter your email address first.');
+        return;
+      }
+      magicLinkBtn.disabled = true;
+      try {
+        const { error } = await sb.auth.signInWithOtp({
+          email,
+          options: { emailRedirectTo: `${window.location.origin}/login.html` }
+        });
+        if (error) throw error;
+        showStatus('success', 'Magic link & 6-digit code sent! Click the email button or enter your code below.');
+        document.getElementById('otpSection').style.display = 'block';
+        document.getElementById('otpToken').focus();
+      } catch (err) {
+        showStatus('error', err.message || 'Could not send magic link.');
+      } finally {
+        magicLinkBtn.disabled = false;
+      }
+    });
+
+    const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+    verifyOtpBtn.addEventListener('click', async () => {
+      if (!sb) {
+        showStatus('error', 'Sign-in is currently unavailable.');
+        return;
+      }
+      const email = document.getElementById('authEmail').value.trim();
+      const token = document.getElementById('otpToken').value.trim();
+      if (!email || !token) {
+        showStatus('error', 'Please enter both your email and the 6-digit code.');
+        return;
+      }
+      verifyOtpBtn.disabled = true;
+      try {
+        const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) throw error;
+        showStatus('success', 'Code verified! Welcome back, Lightbearer.');
+        setSignedIn(data.user);
+      } catch (err) {
+        showStatus('error', err.message || 'Invalid or expired code.');
+      } finally {
+        verifyOtpBtn.disabled = false;
+      }
+    });
+
+    signOutBtn.addEventListener('click', async () => {
+      if (sb) await sb.auth.signOut();
+      setSignedIn(null);
+      showStatus('info', 'You have been signed out.');
+    });
+
+    initSupabase();
+  </script>
+  <script src="/js/luxury-sound-engine.js" defer></script>
+  <script src="/js/moringa-living-companion.js" defer></script>
+</body>
+</html>

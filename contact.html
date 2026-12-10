@@ -1,0 +1,203 @@
+<!-- contact.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact Us - The Arrival of the Moringa Trees</title>
+  <meta name="description" content="Contact the I.S Moringa team or join a product waitlist." />
+  <meta name="theme-color" content="#22543d" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="canonical" href="https://ismoringa.com/contact.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="I.S Moringa" />
+  <meta property="og:title" content="Contact Us — I.S Moringa" />
+  <meta property="og:description" content="Reach Christopher Vivace & Jody Pope or join the I.S Moringa product waitlist." />
+  <meta property="og:url" content="https://ismoringa.com/contact.html" />
+  <meta property="og:image" content="https://ismoringa.com/images/og-cover.png" />
+  <meta property="og:image:secure_url" content="https://ismoringa.com/images/og-cover.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Contact I.S Moringa" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Contact Us — I.S Moringa" />
+  <meta name="twitter:description" content="Reach Christopher Vivace & Jody Pope or join the I.S Moringa product waitlist." />
+  <meta name="twitter:image" content="https://ismoringa.com/images/og-cover.png" />
+  <style>
+    html { scroll-behavior: smooth; }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family:'Helvetica Neue',Arial,sans-serif; background:linear-gradient(to bottom,#fffbeb,#f0fdf4,#fff7ed); color:#333; overflow-x:hidden; }
+    /* Header & Navigation */
+    .site-header { position:absolute; top:0; left:0; width:100%; display:flex; justify-content:space-between; align-items:center; padding:1rem 2rem; z-index:4; }
+    .site-logo {
+      display: inline-block;
+      background: rgba(255,255,255,0.8);
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.25rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .site-logo img { height: 80px; width: auto; display: block; }
+    .nav-links { display:flex; gap:1.5rem; }
+    .nav-link { color:#fff; text-decoration:none; font-weight:bold; }
+    .nav-link:hover { text-decoration:underline; }
+    .hamburger { display:none; flex-direction:column; cursor:pointer; }
+    .hamburger .bar { width:25px; height:3px; background:#fff; margin:4px 0; transition:0.3s; }
+    @media(max-width:640px){ .nav-links{display:none;position:absolute;top:60px;right:2rem;flex-direction:column;background:rgba(0,0,0,0.7);padding:1rem;border-radius:0.5rem;} .nav-links.active{display:flex;} .hamburger{display:flex;} }
+    section { padding:4rem 1rem; text-align:center; }
+    .hero { position:relative; padding:8rem 1rem; background:url('/images/morginabookbackground.webp') center/cover no-repeat; min-height: 80vh; }
+    .hero::before, .hero::after { content:''; position:absolute; inset:0; }
+    .hero::before { background:rgba(255,255,255,0.6); z-index:1; }
+    .hero::after  { background:rgba(0,0,0,0.2); z-index:2; }
+    .hero-content { position:relative; z-index:3; }
+    .hero-title-box { display:inline-block; background:rgba(72,187,120,0.7); padding:1rem 2rem; border-radius:0.5rem; color:#fff; text-shadow:0 0 6px rgba(0,0,0,0.6); margin-bottom:2rem; }
+    .hero-title-box h1 { font-size:2.5rem; }
+    .overlay-box { max-width:600px; margin:0 auto; background:rgba(0,0,0,0.7); color:#fff; padding:2rem; border-radius:0.5rem; text-align:left; }
+    .overlay-box p { margin-top:0.5rem; line-height:1.6; }
+    .overlay-box form label { display:block; margin-top:1rem; font-weight:bold; }
+    .overlay-box form input, .overlay-box form textarea { width:100%; padding:0.75rem; margin-top:0.5rem; border:none; border-radius:0.25rem; font-family:inherit; font-size:1rem; }
+    .overlay-box form button { margin-top:1.5rem; padding:0.75rem 1.5rem; background:#48bb78; color:#fff; border:none; border-radius:0.25rem; cursor:pointer; font-size:1rem; font-weight:bold; transition:background 0.2s ease; }
+    .overlay-box form button:hover { background:#319546; }
+    .overlay-box form button:disabled { opacity:0.6; cursor:not-allowed; }
+    .hidden-field { display:none; }
+    .status-banner { display:none; max-width:600px; margin:0 auto 1.25rem; padding:1rem 1.5rem; border-radius:0.5rem; font-weight:bold; text-align:left; }
+    .status-banner.success { display:block; background:rgba(34,84,61,0.92); color:#f0fdf4; border:1px solid #48bb78; }
+    .status-banner.error { display:block; background:rgba(155,44,44,0.92); color:#fff5f5; border:1px solid #fc8181; }
+    .fade-up { opacity:0; transform:translateY(20px); transition:opacity .6s ease, transform .6s ease; }
+    .fade-up.visible { opacity:1; transform:translateY(0); }
+    /* Footer */
+    footer { padding:2rem 1rem; background:#f3f4f6; text-align:center; }
+    .links { margin-bottom:1rem; }
+    .links a { margin:0 0.5rem; color:#555; text-decoration:none; }
+    .links a:hover { text-decoration:underline; }
+    footer p { margin-top:1rem; font-size:0.875rem; color:#777; }
+    .logo-footer { height:24px; vertical-align:middle; margin-left:0.5rem; }
+    @media(max-width:640px){ .hero{padding:7rem 1rem;} .hero-title-box{padding:0.5rem 1rem;} .hero-title-box h1{font-size:1.75rem;} }
+  </style>
+</head>
+<body>
+  <!-- Header/Nav -->
+  <header class="site-header">
+    <a href="index.html" class="site-logo"><img decoding="async" fetchpriority="high" src="/images/ismoringalogo.png" alt="I.S Moringa Logo"></a>
+    <nav>
+      <div class="hamburger" id="hamburger"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="shop.html" class="nav-link">Shop</a>
+        <a href="app.html" class="nav-link">App</a>
+        <a href="terms.html" class="nav-link">Terms</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <a href="login.html" class="nav-link">Login</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero & Form -->
+  <section class="hero fade-up">
+    <div class="hero-content fade-up">
+      <div class="hero-title-box fade-up"><h1>Contact Us</h1></div>
+      <div id="formStatus" class="status-banner" role="alert"></div>
+      <div class="overlay-box fade-up">
+        <form id="contactForm" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+          <input type="hidden" name="form-name" value="contact" />
+          <input type="hidden" name="subject" value="New Contact Form Submission from I.S Moringa (%{submissionId})" />
+          <p class="hidden-field">
+            <label>Don&rsquo;t fill this out if you&rsquo;re human: <input name="bot-field" /></label>
+          </p>
+          <label for="name">Name:</label>
+          <input type="text" id="name" name="name" required />
+          <label for="email">Email:</label>
+          <input type="email" id="email" name="email" required />
+          <label for="topic">Topic / Product Interest (optional):</label>
+          <input type="text" id="topic" name="topic" placeholder="General inquiry, Book, Shop waitlist, or App early access" />
+          <label for="message">Message:</label>
+          <textarea id="message" name="message" rows="5" required></textarea>
+          <button type="submit" id="submitBtn">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="fade-up">
+    <div class="links">
+      <a href="/privacy.html">Privacy</a> &bull;
+      <a href="/terms.html">Terms</a> &bull;
+      <a href="/contact.html">Contact</a>
+    </div>
+    <p>Built by I.S Omni Intention Logic — Powered by Omni Realms <img loading="lazy" decoding="async" src="/images/isvitalityflow.png" alt="I.S Vitality Logo" class="logo-footer"/></p>
+    <p>&copy; I.S Moringa 2025</p>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    document.getElementById('hamburger').addEventListener('click', () =>
+      document.getElementById('navLinks').classList.toggle('active')
+    );
+
+    // Fade-up on scroll
+    document.querySelectorAll('.fade-up').forEach(el => {
+      const o = new IntersectionObserver(([e], obs) => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); obs.disconnect(); }
+      });
+      o.observe(el);
+    });
+
+    // Pre-fill topic/message from query parameters (?product=... or ?interest=...)
+    const params = new URLSearchParams(window.location.search);
+    const product = params.get('product');
+    const interest = params.get('interest');
+    const topicInput = document.getElementById('topic');
+    const messageInput = document.getElementById('message');
+    if (product) {
+      topicInput.value = `Waitlist: ${product}`;
+      messageInput.value = `Hi I.S Moringa team, please notify me when ${product} is available!`;
+    } else if (interest) {
+      topicInput.value = interest;
+      messageInput.value = `Hi I.S Moringa team, I would love updates on ${interest}!`;
+    }
+
+    // Netlify Forms AJAX submission
+    const form = document.getElementById('contactForm');
+    const statusBanner = document.getElementById('formStatus');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      statusBanner.className = 'status-banner';
+      statusBanner.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+
+      try {
+        const formData = new FormData(form);
+        const response = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(formData).toString(),
+        });
+
+        if (response.ok) {
+          statusBanner.className = 'status-banner success';
+          statusBanner.textContent = 'Thank you for contacting us! We will be in touch soon.';
+          form.reset();
+        } else {
+          throw new Error('Submission failed');
+        }
+      } catch (err) {
+        statusBanner.className = 'status-banner error';
+        statusBanner.textContent = 'Sorry, there was a problem sending your message. Please try again later.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Message';
+      }
+    });
+  </script>
+  <script src="/js/luxury-sound-engine.js" defer></script>
+  <script src="/js/moringa-living-companion.js" defer></script>
+</body>
+</html>
