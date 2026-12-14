@@ -1,0 +1,70 @@
+name: Weekly I.S. Moringa Security Guardian Sweep
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC
+  workflow_dispatch:
+
+jobs:
+  security-sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Secret Leak Regex Scan (Zero Leaked Keys)
+        run: |
+          node -e '
+          const fs = require("fs"), path = require("path");
+          const rx = /(sk_live_[A-Za-z0-9]{16,}|whsec_[A-Za-z0-9]{16,}|cfut_[A-Za-z0-9]{16,}|MINIMAX_API_KEY\s*=\s*[A-Za-z0-9._-]{12,}|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,})/;
+          const skip = new Set([".git", "node_modules", "audiobook", "videos", "images", "assets", "play"]);
+          let hits = 0;
+          function walk(d) {
+            for (const f of fs.readdirSync(d)) {
+              if (skip.has(f) || f.startsWith(".env")) continue;
+              const p = path.join(d, f);
+              const st = fs.statSync(p);
+              if (st.isDirectory()) walk(p);
+              else if (/\.(js|mjs|ts|tsx|html|json|toml|yml|yaml|md)$/.test(f) && st.size < 500000) {
+                if (rx.test(fs.readFileSync(p, "utf8"))) {
+                  console.error("SECRET_LEAK_DETECTED:", p);
+                  hits++;
+                }
+              }
+            }
+          }
+          walk(".");
+          if (hits > 0) process.exit(1);
+          console.log("Secret scan PASS: 0 leaks.");
+          '
+
+      - name: Live Security Header & Auth Lock Probe (https://ismoringa.com)
+        run: |
+          node -e '
+          (async () => {
+            const fail = (msg) => { console.error("SECURITY_FAIL:", msg); process.exit(1); };
+
+            const fp = await fetch("https://ismoringa.com/api/owner/founder-preflight");
+            if (fp.status !== 401 && fp.status !== 403) fail("founder-preflight expected 401/403, got " + fp.status);
+
+            const ad = await fetch("https://ismoringa.com/api/owner/creative-ad-engine/blueprint");
+            if (ad.status !== 401 && ad.status !== 403) fail("creative-ad-engine expected 401/403, got " + ad.status);
+
+            const ts = await fetch("https://ismoringa.com/.netlify/functions/track-stats", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ slug: "probe", destination_url: "https://example.com" }),
+            });
+            if (ts.status !== 401 && ts.status !== 403) fail("unauth POST track-stats expected 401/403, got " + ts.status);
+
+            const geo = await fetch("https://ismoringa.com/api/geo-stamp", { method: "POST" });
+            const cc = (geo.headers.get("cache-control") || "").toLowerCase();
+            if (!cc.includes("private") || !cc.includes("no-store")) fail("geo-stamp missing private, no-store Cache-Control: " + cc);
+
+            const xss = await fetch("https://ismoringa.com/watch/reel1?utm_source=%22%3E%3Cscript%3Ealert(1)%3C/script%3E");
+            const html = await xss.text();
+            if (html.includes("<script>alert(1)</script>")) fail("watch.mjs reflected XSS detected!");
+
+            console.log("All live security probes PASSED!");
+          })();
+          '

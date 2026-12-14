@@ -1,17 +1,14 @@
 // netlify/functions/track-stats.mjs
 // Live Click & Social Tracking Analytics API for I.S Moringa Admin Studio
-// Reads `qr_links` + recent `qr_scan_events` from Supabase and supports creating custom tracked slugs.
+// Reads `qr_links` + recent `qr_scan_events` from Supabase and supports Vivace-Only custom tracked slugs.
+
+import { verifyVivaceOnly } from './_preflight-core.mjs';
+import { isValidHttpUrl, privateNoStoreHeaders } from './_security-guardian.mjs';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-      'Cache-Control': 'no-store',
-    },
+    headers: privateNoStoreHeaders(),
   });
 }
 
@@ -30,14 +27,18 @@ export default async (request) => {
     'Content-Type': 'application/json',
   };
 
-  // POST: Create or update a custom tracked shortlink in `qr_links`
+  // POST: Create or update a custom tracked shortlink in `qr_links` (STRICT Vivace-Only + Seal S13 URL validation)
   if (request.method === 'POST') {
+    const auth = await verifyVivaceOnly(request);
+    if (!auth.ok) {
+      return json({ ok: false, error: auth.error }, auth.status);
+    }
     try {
       const body = await request.json();
       const slug = String(body.slug || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 48);
       const destination_url = String(body.destination_url || '').trim();
-      if (!slug || !/^https?:\/\//i.test(destination_url)) {
-        return json({ ok: false, error: 'Valid slug and https:// destination_url required.' }, 400);
+      if (!slug || slug.startsWith('__sys_') || !isValidHttpUrl(destination_url)) {
+        return json({ ok: false, error: 'Valid non-reserved slug and https:// destination_url required.' }, 400);
       }
       const res = await fetch(`${supaUrl}/rest/v1/qr_links`, {
         method: 'POST',

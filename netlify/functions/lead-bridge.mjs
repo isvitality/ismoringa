@@ -3,10 +3,12 @@
 // I.S Opportunity Hunter (geotapsites.com), I.S Omni Operations (optional),
 // and Supabase (optional).
 
+import { getClientIp, checkRateLimit, isValidHttpUrl, privateNoStoreHeaders } from "./_security-guardian.mjs";
+
 const jsonResponse = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8" },
+    headers: privateNoStoreHeaders(),
   });
 
 function normalizePhone(raw) {
@@ -22,6 +24,13 @@ function normalizePhone(raw) {
 export default async (req, context) => {
   if (req.method !== "POST") {
     return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
+  }
+
+  // Seal S12 + Trigger C: IP rate limit (12 submissions / 5 min)
+  const ip = getClientIp(req);
+  const rl = checkRateLimit("lead_bridge", ip, 12, 5 * 60 * 1000);
+  if (!rl.allowed) {
+    return jsonResponse({ ok: false, error: "Too many requests. Please try again shortly." }, 429);
   }
 
   let body;
@@ -44,7 +53,8 @@ export default async (req, context) => {
   const source = String(body.source || "web").trim().slice(0, 64);
   const campaign = String(body.campaign || "ismoringa_app_coming_soon").trim().slice(0, 128);
   const interest = String(body.interest || "Lightbearer Adventures Web App").trim().slice(0, 160);
-  const page_url = String(body.page_url || "").trim().slice(0, 300);
+  const rawPageUrl = String(body.page_url || "").trim().slice(0, 300);
+  const page_url = isValidHttpUrl(rawPageUrl) ? rawPageUrl : "";
 
   if (!full_name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return jsonResponse({ ok: false, error: "Valid name and email are required." }, 400);

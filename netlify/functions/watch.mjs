@@ -2,6 +2,8 @@
 // Shareable Playable Video Preview Pages with Open Graph (og:video / og:image / twitter:player)
 // Routes: https://ismoringa.com/watch/reel1 | /watch/reel2 | /watch/reel3
 
+import { escapeHtml, sanitizeUtmQuery } from './_security-guardian.mjs';
+
 const REELS = {
   reel1: {
     id: 'reel1',
@@ -64,13 +66,7 @@ function logWatchVisit(slug, request, context) {
   }).catch(() => {});
 }
 
-function escapeHtml(s) {
-  return String(s || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+// escapeHtml & sanitizeUtmQuery imported from ./_security-guardian.mjs
 
 export default async (request, context) => {
   const url = new URL(request.url);
@@ -83,11 +79,12 @@ export default async (request, context) => {
   // Fire-and-forget Supabase social tracking event
   logWatchVisit(reel.id, request, context);
 
-  // Preserve UTM params on CTA buttons
-  const qs = url.search || '';
+  // Preserve strictly sanitized UTM params on CTA buttons (Seal S13: zero reflected XSS)
+  const qs = sanitizeUtmQuery(url.search || '');
   const canonical = `https://ismoringa.com/watch/${reel.id}`;
-  const primaryHref = `${reel.primaryCtaUrl}${qs}`;
-  const secondaryHref = `${reel.secondaryCtaUrl}${qs}`;
+  const primaryHref = escapeHtml(`${reel.primaryCtaUrl}${qs}`);
+  const secondaryHref = escapeHtml(`${reel.secondaryCtaUrl}${qs}`);
+  const safeQs = escapeHtml(qs);
 
   const html = `<!doctype html>
 <html lang="en">
@@ -242,7 +239,7 @@ export default async (request, context) => {
   <div class="wrap">
     <a class="brand" href="https://ismoringa.com/">🌱 I.S MORINGA • LIGHTBEARER ADVENTURES</a>
     <div class="player-shell">
-      <video controls playsinline preload="metadata" poster="${reel.posterUrl}" src="${reel.videoUrl}"></video>
+      <video controls playsinline preload="none" poster="${reel.posterUrl}" src="${reel.videoUrl}"></video>
     </div>
     <h1>${escapeHtml(reel.title)}</h1>
     <p>${escapeHtml(reel.description)}</p>
@@ -251,9 +248,9 @@ export default async (request, context) => {
       <a class="btn btn-secondary" href="${secondaryHref}">${escapeHtml(reel.secondaryCtaLabel)}</a>
     </div>
     <div class="reel-nav">
-      <a class="reel-pill ${reel.id === 'reel1' ? 'active' : ''}" href="/watch/reel1${qs}">Reel #1: Great Tree</a>
-      <a class="reel-pill ${reel.id === 'reel2' ? 'active' : ''}" href="/watch/reel2${qs}">Reel #2: 6 Ancients</a>
-      <a class="reel-pill ${reel.id === 'reel3' ? 'active' : ''}" href="/watch/reel3${qs}">Reel #3: Recipes</a>
+      <a class="reel-pill ${reel.id === 'reel1' ? 'active' : ''}" href="/watch/reel1${safeQs}">Reel #1: Great Tree</a>
+      <a class="reel-pill ${reel.id === 'reel2' ? 'active' : ''}" href="/watch/reel2${safeQs}">Reel #2: 6 Ancients</a>
+      <a class="reel-pill ${reel.id === 'reel3' ? 'active' : ''}" href="/watch/reel3${safeQs}">Reel #3: Recipes</a>
     </div>
   </div>
 </body>

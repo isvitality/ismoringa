@@ -1,6 +1,14 @@
 // netlify/functions/_preflight-core.mjs
 // Shared Vivace-Only (christophervivace72@gmail.com) 4-Layer $0.00 Pre-Flight Engine & Persistent Audit Log
 
+import {
+  getClientIp,
+  isAuthBlocked,
+  recordAuthFailure,
+  boundedExtractEdgeGeo,
+  privateNoStoreHeaders,
+} from './_security-guardian.mjs';
+
 export const FOUNDER_EMAIL = 'christophervivace72@gmail.com';
 const LOGS_SLUG = '__sys_preflight_logs';
 const MAX_LOGS = 100;
@@ -19,13 +27,7 @@ const FORBIDDEN_CUSTOMER_TERMS = [
 export function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-      'Cache-Control': 'no-store',
-    },
+    headers: privateNoStoreHeaders(),
   });
 }
 
@@ -38,12 +40,17 @@ export function getSupabaseEnv() {
   };
 }
 
-// Strict Vivace-Only Lock: returns { ok, status, email, error }
+// Strict Vivace-Only Lock with Trigger C anomaly rate-limit (>5 failures in 5m -> 429)
 export async function verifyVivaceOnly(request) {
+  const ip = getClientIp(request);
+  if (isAuthBlocked('vivace_auth', ip)) {
+    return { ok: false, status: 429, error: 'Too many failed authentication attempts. Try again later.' };
+  }
   const { supaUrl, serviceKey, anonKey } = getSupabaseEnv();
   const authHeader = request.headers.get('authorization') || '';
   const token = authHeader.replace(/^Bearer\s+/i, '').trim();
   if (!token) {
+    recordAuthFailure('vivace_auth', ip);
     return { ok: false, status: 401, error: 'Authentication required (Vivace-Only).' };
   }
   if (!supaUrl || !(anonKey || serviceKey)) {
@@ -58,12 +65,14 @@ export async function verifyVivaceOnly(request) {
       signal: AbortSignal.timeout(4500),
     });
     if (!res.ok) {
-      return { ok: false, status: 401, error: 'Invalid or expired session token.' };
+      const fail = recordAuthFailure('vivace_auth', ip);
+      return { ok: false, status: fail.blocked ? 429 : 401, error: 'Invalid or expired session token.' };
     }
     const user = await res.json();
     const email = String(user?.email || '').trim().toLowerCase();
     if (email !== FOUNDER_EMAIL) {
-      return { ok: false, status: 403, error: 'Forbidden: Vivace-Only Founder access required.' };
+      const fail = recordAuthFailure('vivace_auth', ip);
+      return { ok: false, status: fail.blocked ? 429 : 403, error: 'Forbidden: Vivace-Only Founder access required.' };
     }
     return { ok: true, status: 200, email, userId: user.id };
   } catch (err) {
@@ -71,30 +80,9 @@ export async function verifyVivaceOnly(request) {
   }
 }
 
-// Extract zero-cost Edge IP Geo from Netlify x-nf-geo or Cloudflare fallback headers
+// Seal S14: Bounded Edge IP Geo extraction (<= 2048 bytes)
 export function extractEdgeGeo(request) {
-  let countryCode = '';
-  let city = '';
-  let region = '';
-  try {
-    const nfGeo = request.headers.get('x-nf-geo');
-    if (nfGeo) {
-      const parsed = JSON.parse(Buffer.from(nfGeo, 'base64').toString('utf8'));
-      countryCode = String(parsed?.country?.code || '').toUpperCase().slice(0, 2);
-      city = String(parsed?.city || '').trim().slice(0, 80);
-      region = String(parsed?.subdivision?.name || parsed?.subdivision?.code || '').trim().slice(0, 80);
-    }
-  } catch {}
-  if (!countryCode) {
-    countryCode = String(request.headers.get('cf-ipcountry') || '').toUpperCase().slice(0, 2);
-  }
-  if (!city) {
-    city = String(request.headers.get('cf-ipcity') || '').trim().slice(0, 80);
-  }
-  if (!region) {
-    region = String(request.headers.get('cf-region') || '').trim().slice(0, 80);
-  }
-  return { countryCode, city, region };
+  return boundedExtractEdgeGeo(request);
 }
 
 // Persistent Audit Log stored in Supabase `qr_links` reserved inactive row (`__sys_preflight_logs`)
