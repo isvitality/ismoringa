@@ -56,6 +56,16 @@ export default async (req, context) => {
   const rawPageUrl = String(body.page_url || "").trim().slice(0, 300);
   const page_url = isValidHttpUrl(rawPageUrl) ? rawPageUrl : "";
 
+  // Layer 1/3 Universal Partner Attribution (body.partnerCode || body.referredBy || cookie is_partner_ref)
+  const cookieHeader = req.headers.get("cookie") || "";
+  const cookieMatch = cookieHeader.match(/(?:^|;\s*)is_partner_ref=([^;]+)/);
+  const rawPartner =
+    body.partnerCode ||
+    body.referredBy ||
+    (cookieMatch ? decodeURIComponent(cookieMatch[1]) : "");
+  const partner_code = String(rawPartner || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 48) || null;
+  const product_kind = body.product_kind === "digital" ? "digital" : "physical";
+
   if (!full_name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return jsonResponse({ ok: false, error: "Valid name and email are required." }, 400);
   }
@@ -80,6 +90,10 @@ export default async (req, context) => {
     submitted_at: new Date().toISOString(),
     metadata: {
       page_url,
+      ecosystem_brand: "IS_MORINGA",
+      affiliate_payout_status: "TBA_LOCKED_IN",
+      product_kind,
+      ...(partner_code ? { partner_code, referred_by: partner_code } : {}),
       geo: context?.geo
         ? {
             city: context.geo.city || null,

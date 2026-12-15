@@ -110,17 +110,65 @@ async function lookupAndLogSupabase(slug, fallbackUrl, meta) {
   return destination;
 }
 
+const CLOAKED_BRAND_DESTINATIONS = {
+  moringa: 'https://ismoringa.com/',
+  merch: 'https://shop.ismoringa.com/',
+  shop: 'https://shop.ismoringa.com/',
+  apparel: 'https://shop.ismoringa.com/',
+  book: AMAZON_BOOK_URL,
+  play: 'https://ismoringa.com/play/dashboard',
+  app: 'https://ismoringa.com/app.html#early-access',
+  local: 'https://localprolaunchpad.com/',
+  studio: 'https://studioprolaunchpad.com/',
+  geotap: 'https://geotapsites.com/',
+  companion: 'https://geotapsites.com/3d-companion-studio',
+  spinmylook: 'https://spinmylook.com/',
+  vybeform: 'https://wearvybeform.com/',
+  truespark: 'https://jointruespark.com/',
+};
+
+function sanitizePartnerCode(raw) {
+  const clean = String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 48);
+  return clean.length >= 2 ? clean : '';
+}
+
+function readPartnerCookie(request) {
+  const cookieHeader = request.headers.get('cookie') || '';
+  const m = cookieHeader.match(/(?:^|;\s*)is_partner_ref=([^;]+)/);
+  return m ? sanitizePartnerCode(decodeURIComponent(m[1])) : '';
+}
+
 export default async (request, context) => {
   const url = new URL(request.url);
-  const pathAfterGo = url.pathname.replace(/^\/(\.netlify\/functions\/go|go)\/?/i, '');
-  const slug = sanitizeSlug(pathAfterGo || url.searchParams.get('slug') || 'book') || 'book';
+  const pathAfterGo = url.pathname.replace(/^\/(\.netlify\/functions\/go|go)\/?/i, '').replace(/\/+$/, '');
+  const segments = pathAfterGo ? pathAfterGo.split('/').filter(Boolean) : [];
 
-  const fallbackUrl = DEFAULT_LINKS[slug] || DEFAULT_LINKS.home;
+  // Layer 2 Universal Cloaked Affiliate Route: /go/<partnerCode>/<brand>
+  let slug = 'book';
+  let partnerRef = sanitizePartnerCode(url.searchParams.get('ref') || url.searchParams.get('a') || '') || readPartnerCookie(request);
+  let fallbackUrl = DEFAULT_LINKS.home;
+
+  if (segments.length >= 2) {
+    const candidateCode = sanitizePartnerCode(segments[0]);
+    const brandKey = sanitizeSlug(segments[1]);
+    if (candidateCode && CLOAKED_BRAND_DESTINATIONS[brandKey]) {
+      partnerRef = candidateCode;
+      slug = `ref-${candidateCode}-${brandKey}`;
+      fallbackUrl = CLOAKED_BRAND_DESTINATIONS[brandKey];
+    } else {
+      slug = sanitizeSlug(segments[0] || 'book') || 'book';
+      fallbackUrl = DEFAULT_LINKS[slug] || DEFAULT_LINKS.home;
+    }
+  } else {
+    slug = sanitizeSlug(segments[0] || url.searchParams.get('slug') || 'book') || 'book';
+    fallbackUrl = DEFAULT_LINKS[slug] || DEFAULT_LINKS.home;
+  }
+
   const meta = {
     referrer: (request.headers.get('referer') || '').slice(0, 300),
     userAgent: (request.headers.get('user-agent') || '').slice(0, 300),
     country: request.headers.get('x-nf-country') || context?.geo?.country?.code || 'unknown',
-    queryString: url.search.slice(0, 200),
+    queryString: (partnerRef ? `?ref=${partnerRef}${url.search ? '&' + url.search.replace(/^\?/, '') : ''}` : url.search).slice(0, 200),
   };
 
   const destination = await lookupAndLogSupabase(slug, fallbackUrl, meta);
@@ -129,23 +177,31 @@ export default async (request, context) => {
   let finalDestination = destination;
   try {
     const destUrl = new URL(destination);
-    for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ref']) {
+    for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ref', 'reality']) {
       const val = url.searchParams.get(key);
       if (val && !destUrl.searchParams.has(key)) {
         destUrl.searchParams.set(key, val);
       }
+    }
+    if (partnerRef && !destUrl.searchParams.has('ref')) {
+      destUrl.searchParams.set('ref', partnerRef);
     }
     finalDestination = destUrl.toString();
   } catch {
     finalDestination = destination;
   }
 
+  const responseHeaders = {
+    Location: finalDestination,
+    'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+    'X-IS-QR-Slug': slug,
+  };
+  if (partnerRef) {
+    responseHeaders['Set-Cookie'] = `is_partner_ref=${encodeURIComponent(partnerRef)}; Path=/; Max-Age=5184000; SameSite=Lax; Secure`;
+  }
+
   return new Response(null, {
     status: 302,
-    headers: {
-      Location: finalDestination,
-      'Cache-Control': 'no-store, no-cache, must-revalidate',
-      'X-IS-QR-Slug': slug,
-    },
+    headers: responseHeaders,
   });
 };
