@@ -49,6 +49,10 @@ const FORBIDDEN_CUSTOMER_TERMS = [
   'l.i. quantum fusion',
   'opportunity hunter',
   'gate 10',
+  'focus-group refined',
+  'raw draft',
+  'buyer focus group',
+  '3d anamorphic',
 ];
 
 export function jsonResponse(data, status = 200) {

@@ -4,6 +4,10 @@ import crypto from 'node:crypto';
 
 const rateBuckets = new Map();
 const authFailureBuckets = new Map();
+const pinGuardBuckets = new Map();
+const PIN_GUARD_MAX_ENTRIES = 2000;
+const PIN_GUARD_WINDOW_MS = 15 * 60 * 1000;
+const PIN_GUARD_MAX_ATTEMPTS = 5;
 
 export function getClientIp(request) {
   return (
@@ -70,6 +74,64 @@ export function isAuthBlocked(bucketName, ip) {
   const key = `${bucketName}:${ip || 'unknown'}`;
   const list = (authFailureBuckets.get(key) || []).filter((ts) => now - ts < windowMs);
   return list.length > 5;
+}
+
+// Universal Partner / Owner PIN & TOTP Brute-Force Guard
+// Max 5 failed attempts per 15 minutes per IP + handle (HTTP 429 cooldown), bounded Map (2,000-entry cap)
+function pinGuardKey(ip, handle) {
+  const cleanIp = String(ip || 'unknown').trim().slice(0, 64);
+  const cleanHandle = String(handle || 'default').trim().toLowerCase().slice(0, 64);
+  return `${cleanIp}::${cleanHandle}`;
+}
+
+export function checkPinBruteForce(ip, handle) {
+  const now = Date.now();
+  const key = pinGuardKey(ip, handle);
+  const list = (pinGuardBuckets.get(key) || []).filter((ts) => now - ts < PIN_GUARD_WINDOW_MS);
+  if (list.length === 0) {
+    pinGuardBuckets.delete(key);
+    return { allowed: true, attempts: 0, remaining: PIN_GUARD_MAX_ATTEMPTS, retryAfterSec: 0 };
+  }
+  pinGuardBuckets.set(key, list);
+  if (list.length >= PIN_GUARD_MAX_ATTEMPTS) {
+    const retryAfterSec = Math.max(1, Math.ceil((PIN_GUARD_WINDOW_MS - (now - list[0])) / 1000));
+    return { allowed: false, attempts: list.length, remaining: 0, retryAfterSec };
+  }
+  return {
+    allowed: true,
+    attempts: list.length,
+    remaining: Math.max(0, PIN_GUARD_MAX_ATTEMPTS - list.length),
+    retryAfterSec: 0,
+  };
+}
+
+export function recordPinFailure(ip, handle) {
+  const now = Date.now();
+  const key = pinGuardKey(ip, handle);
+  const list = (pinGuardBuckets.get(key) || []).filter((ts) => now - ts < PIN_GUARD_WINDOW_MS);
+  list.push(now);
+  pinGuardBuckets.set(key, list);
+  if (pinGuardBuckets.size > PIN_GUARD_MAX_ENTRIES) {
+    const oldestKey = pinGuardBuckets.keys().next().value;
+    if (oldestKey) pinGuardBuckets.delete(oldestKey);
+  }
+  const blocked = list.length >= PIN_GUARD_MAX_ATTEMPTS;
+  if (blocked) {
+    console.warn(
+      JSON.stringify({
+        event: 'IS_PIN_BRUTE_FORCE_COOLDOWN',
+        handle: String(handle || 'default').slice(0, 64),
+        ip: String(ip || 'unknown').slice(0, 64),
+        failuresIn15Min: list.length,
+        ts: new Date().toISOString(),
+      })
+    );
+  }
+  return { attempts: list.length, blocked };
+}
+
+export function clearPinFailures(ip, handle) {
+  pinGuardBuckets.delete(pinGuardKey(ip, handle));
 }
 
 // Seal S13: Strict HTML escaping & HTTP(S)-only URL validation

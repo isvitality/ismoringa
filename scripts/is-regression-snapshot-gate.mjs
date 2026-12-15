@@ -45,6 +45,10 @@ const BANNED_SUBSTRINGS = [
   'l.i. quantum fusion',
   'opportunity hunter',
   'gate 10',
+  'focus-group refined',
+  'raw draft',
+  'buyer focus group',
+  '3d anamorphic',
 ];
 
 const BANNED_WORD_REGEX = /\b(ghl|pod|llm|rag|gpt|nla)\b/gi;

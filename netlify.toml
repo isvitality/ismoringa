@@ -45,6 +45,13 @@
   status = 200
   force = true
 
+# Vivace-Only RFC 6238 Authenticator App 2FA (TOTP + 8 Recovery Codes)
+[[redirects]]
+  from = "/api/auth/totp-2fa"
+  to = "/.netlify/functions/totp-2fa"
+  status = 200
+  force = true
+
 # Vivace-Only L.I. Creative Ad Engine & 2x/Day 3D Showstopper Routes
 [[redirects]]
   from = "/api/owner/creative-ad-engine/*"
