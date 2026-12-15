@@ -12,6 +12,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: IP Secrecy & Regression Snapshot Gate
+        run: node scripts/is-regression-snapshot-gate.mjs
+
       - name: Secret Leak Regex Scan (Zero Leaked Keys)
         run: |
           node -e '

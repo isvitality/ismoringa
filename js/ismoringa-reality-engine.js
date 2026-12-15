@@ -79,7 +79,7 @@
       pill: '✨ Lightbearer',
       badge: '✨ 3D LIGHTBEARER UNIVERSE REALITY',
       headline: 'Choose Your Lightbearer (HeroLume, Choko, Froska, Lumina, Lumo, Zyntra)',
-      sub: 'Collect Level 1–5 cards, summon 12 rigged 3D Guardians & light up the live 3D World Map.',
+      sub: 'Collect Level 1–5 cards, summon 12 interactive 3D Guardians & light up the live 3D World Map.',
       ctaLabel: '✨ Launch Lightbearer World →',
       ctaHref: '/play/characters',
       secondaryLabel: '📱 Get Web App',
